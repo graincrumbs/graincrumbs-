@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ImagePlus, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { BlogContent } from "@/components/BlogContent";
@@ -117,6 +117,9 @@ function PostEditor({
   const [slugTouched, setSlugTouched] = useState(!!post);
   const [preview, setPreview] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [addingPhoto, setAddingPhoto] = useState(false);
+  const [photoNote, setPhotoNote] = useState("");
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const update = <K extends keyof Form>(key: K, value: Form[K]) =>
@@ -126,21 +129,47 @@ function PostEditor({
     setForm((f) => ({ ...f, title: v, slug: slugTouched ? f.slug : slugify(v) }));
   };
 
+  const uploadToBucket = async (file: File): Promise<string> => {
+    const ext = file.name.split(".").pop();
+    const fileName = `blog-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await supabase.storage.from("page-images").upload(fileName, file, { upsert: false });
+    if (error) throw new Error(error.message);
+    return supabase.storage.from("page-images").getPublicUrl(fileName).data.publicUrl;
+  };
+
   const upload = async (file: File) => {
     setUploading(true);
     setLocalError(null);
     try {
-      const ext = file.name.split(".").pop();
-      const fileName = `blog-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const { error } = await supabase.storage.from("page-images").upload(fileName, file, { upsert: false });
-      if (error) {
-        setLocalError("Image upload failed: " + error.message);
-        return;
-      }
-      const { data } = supabase.storage.from("page-images").getPublicUrl(fileName);
-      update("cover_image_url", data.publicUrl);
+      update("cover_image_url", await uploadToBucket(file));
+    } catch (e: any) {
+      setLocalError("Image upload failed: " + (e?.message ?? "unknown error"));
     } finally {
       setUploading(false);
+    }
+  };
+
+  // Upload one or more photos and drop them into the article text at the cursor.
+  const insertPhotos = async (files: FileList) => {
+    setAddingPhoto(true);
+    setLocalError(null);
+    try {
+      const alt = photoNote.replace(/[\[\]\n\r]/g, " ").trim();
+      let snippet = "";
+      for (const file of Array.from(files)) {
+        const url = await uploadToBucket(file);
+        snippet += `\n\n![${alt}](${url})\n\n`;
+      }
+      const pos = textRef.current ? textRef.current.selectionStart : null;
+      setForm((f) => {
+        const at = pos === null ? f.content.length : Math.min(pos, f.content.length);
+        return { ...f, content: f.content.slice(0, at) + snippet + f.content.slice(at) };
+      });
+      setPhotoNote("");
+    } catch (e: any) {
+      setLocalError("Photo upload failed: " + (e?.message ?? "unknown error"));
+    } finally {
+      setAddingPhoto(false);
     }
   };
 
@@ -241,6 +270,39 @@ function PostEditor({
           </Field>
 
           <Field label="Article">
+            <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3">
+              <input
+                value={photoNote}
+                onChange={(e) => setPhotoNote(e.target.value)}
+                placeholder="Photo caption (optional)"
+                className={`${inputCls} min-w-[12rem] flex-1 py-2`}
+              />
+              <label className="btn-outline cursor-pointer text-xs">
+                {addingPhoto ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Uploading…
+                  </>
+                ) : (
+                  <>
+                    <ImagePlus className="h-4 w-4" /> Add photos to article
+                  </>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  disabled={addingPhoto}
+                  onChange={(e) => {
+                    if (e.target.files?.length) insertPhotos(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <p className="w-full text-xs text-muted-foreground">
+                Click where you want the photo in your text, then add it. You can pick several at once.
+              </p>
+            </div>
             <div className="mb-2 flex gap-2">
               <button
                 type="button"
@@ -267,6 +329,7 @@ function PostEditor({
               </div>
             ) : (
               <textarea
+                ref={textRef}
                 value={form.content}
                 onChange={(e) => update("content", e.target.value)}
                 rows={18}
@@ -330,7 +393,7 @@ function PostEditor({
           <button onClick={onCancel} className="btn-outline">
             Cancel
           </button>
-          <button onClick={submit} disabled={saving || uploading} className="btn-primary disabled:opacity-60">
+          <button onClick={submit} disabled={saving || uploading || addingPhoto} className="btn-primary disabled:opacity-60">
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" /> Saving…
