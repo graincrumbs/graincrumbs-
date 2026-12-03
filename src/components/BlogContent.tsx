@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
  * Tiny, safe renderer for blog text. It builds React elements directly
@@ -7,7 +8,81 @@ import type { ReactNode } from "react";
  * Supported:  ## Heading   ### Sub-heading   **bold**   *italic*   `code`
  *             [link text](https://...)   - bullet   1. numbered   > quote
  *             ---  (divider)   ![alt text](https://image-url)
+ *             :::gallery  (photo lines)  :::   = swipe gallery
  */
+
+type Slide = { src: string; alt: string };
+
+function Gallery({ slides }: { slides: Slide[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const go = (dir: number) => {
+    const el = ref.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth, behavior: "smooth" });
+  };
+  const arrow =
+    "absolute top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-background/90 text-foreground shadow-md transition hover:bg-background disabled:opacity-0";
+
+  return (
+    <div className="relative my-8" role="group" aria-label="Photo gallery">
+      <div
+        ref={ref}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setIndex(Math.round(el.scrollLeft / Math.max(el.clientWidth, 1)));
+        }}
+        className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl bg-muted/40 [&::-webkit-scrollbar]:hidden"
+        style={{ scrollbarWidth: "none" }}
+      >
+        {slides.map((s, n) => (
+          <div key={n} className="flex min-w-full shrink-0 snap-center justify-center">
+            <img
+              src={s.src}
+              alt={s.alt}
+              loading={n === 0 ? "eager" : "lazy"}
+              className="max-h-[75vh] w-auto max-w-full object-contain"
+            />
+          </div>
+        ))}
+      </div>
+      {slides.length > 1 && (
+        <>
+          <button
+            type="button"
+            aria-label="Previous photo"
+            onClick={() => go(-1)}
+            disabled={index === 0}
+            className={`${arrow} left-3`}
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next photo"
+            onClick={() => go(1)}
+            disabled={index >= slides.length - 1}
+            className={`${arrow} right-3`}
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+          <p className="absolute right-3 top-3 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white">
+            {index + 1} / {slides.length}
+          </p>
+          <div className="mt-3 flex justify-center gap-1.5" aria-hidden="true">
+            {slides.map((_, n) => (
+              <span
+                key={n}
+                className={`h-1.5 rounded-full transition-all ${
+                  n === index ? "w-5 bg-[color:var(--chocolate)]" : "w-1.5 bg-border"
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 const SAFE_LINK = /^(https?:\/\/|mailto:|tel:|\/)/i;
 const SAFE_IMAGE = /^(https:\/\/|\/)/i;
@@ -55,6 +130,7 @@ export function BlogContent({ content }: { content: string }) {
   let para: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let quote: string[] = [];
+  let gallery: Slide[] | null = null;
   let n = 0;
 
   const flushPara = () => {
@@ -104,6 +180,12 @@ export function BlogContent({ content }: { content: string }) {
       quote = [];
     }
   };
+  const flushGallery = () => {
+    if (gallery && gallery.length) {
+      blocks.push(<Gallery key={`g${n++}`} slides={gallery} />);
+    }
+    gallery = null;
+  };
   const flushAll = () => {
     flushPara();
     flushList();
@@ -112,6 +194,22 @@ export function BlogContent({ content }: { content: string }) {
 
   for (const raw of lines) {
     const line = raw.trim();
+
+    // Inside a swipe gallery: collect photo lines until the closing ":::"
+    if (gallery) {
+      if (line === ":::") {
+        flushGallery();
+        continue;
+      }
+      const gi = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+      if (gi && SAFE_IMAGE.test(gi[2])) gallery.push({ alt: gi[1], src: gi[2] });
+      continue;
+    }
+    if (/^:::\s*gallery$/i.test(line)) {
+      flushAll();
+      gallery = [];
+      continue;
+    }
 
     if (!line) {
       flushAll();
@@ -192,6 +290,7 @@ export function BlogContent({ content }: { content: string }) {
     para.push(line);
   }
   flushAll();
+  flushGallery(); // in case the closing ::: was forgotten
 
   return <div>{blocks}</div>;
 }
