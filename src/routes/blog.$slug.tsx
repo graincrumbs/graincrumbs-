@@ -117,7 +117,7 @@ function BlogPostPage() {
           <img
             src={post.cover_image_url}
             alt={post.cover_image_alt || post.title}
-            className="aspect-[16/9] w-full rounded-[2rem] object-cover"
+            className="h-auto w-full rounded-2xl md:rounded-[2rem]"
           />
         </div>
       )}
