@@ -193,6 +193,7 @@ function AdminDashboard() {
             <Link to="/admin/analytics" className="btn-outline">Analytics</Link>
             <Link to="/admin/products" className="btn-outline">Brownies</Link>
             <Link to="/admin/cake-flavours" className="btn-outline">Cakes</Link>
+            <Link to="/admin/blog" className="btn-outline">Blog</Link>
             <Link to="/admin/pages" className="btn-outline">Pages</Link>
             <Link to="/admin/change-password" className="btn-outline">
               <KeyRound className="h-4 w-4" /> Change Password
