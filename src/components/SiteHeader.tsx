@@ -11,6 +11,7 @@ const nav = [
   { to: "/brownie-cakes", label: "Brownie Cakes" },
   { to: "/gifting", label: "Gifting" },
   { to: "/about", label: "About" },
+  { to: "/blog", label: "Blog" },
   { to: "/contact", label: "Contact" },
 ] as const;
 
