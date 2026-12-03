@@ -10,18 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SignatureAssortedBoxRouteImport } from './routes/signature-assorted-box'
 import { Route as OrderRouteImport } from './routes/order'
 import { Route as GrainCrumbsProRouteImport } from './routes/grain-crumbs-pro'
 import { Route as GrainCrumbsLiteRouteImport } from './routes/grain-crumbs-lite'
 import { Route as GiftingRouteImport } from './routes/gifting'
+import { Route as DiwaliHampersRouteImport } from './routes/diwali-hampers'
 import { Route as CookieTinsRouteImport } from './routes/cookie-tins'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as BrowniesRouteImport } from './routes/brownies'
+import { Route as BrownieTubsRouteImport } from './routes/brownie-tubs'
 import { Route as BrownieCakesRouteImport } from './routes/brownie-cakes'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminProRouteImport } from './routes/admin.pro'
 import { Route as AdminPagesRouteImport } from './routes/admin.pages'
@@ -31,11 +35,17 @@ import { Route as AdminForgotPasswordRouteImport } from './routes/admin.forgot-p
 import { Route as AdminCookieTinsRouteImport } from './routes/admin.cookie-tins'
 import { Route as AdminChangePasswordRouteImport } from './routes/admin.change-password'
 import { Route as AdminCakeFlavoursRouteImport } from './routes/admin.cake-flavours'
+import { Route as AdminBrownieTubsRouteImport } from './routes/admin.brownie-tubs'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignatureAssortedBoxRoute = SignatureAssortedBoxRouteImport.update({
+  id: '/signature-assorted-box',
+  path: '/signature-assorted-box',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrderRoute = OrderRouteImport.update({
@@ -58,6 +68,11 @@ const GiftingRoute = GiftingRouteImport.update({
   path: '/gifting',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiwaliHampersRoute = DiwaliHampersRouteImport.update({
+  id: '/diwali-hampers',
+  path: '/diwali-hampers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CookieTinsRoute = CookieTinsRouteImport.update({
   id: '/cookie-tins',
   path: '/cookie-tins',
@@ -78,6 +93,11 @@ const BrowniesRoute = BrowniesRouteImport.update({
   path: '/brownies',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrownieTubsRoute = BrownieTubsRouteImport.update({
+  id: '/brownie-tubs',
+  path: '/brownie-tubs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrownieCakesRoute = BrownieCakesRouteImport.update({
   id: '/brownie-cakes',
   path: '/brownie-cakes',
@@ -96,6 +116,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
+  id: '/admin/reset-password',
+  path: '/admin/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminProductsRoute = AdminProductsRouteImport.update({
@@ -143,6 +168,11 @@ const AdminCakeFlavoursRoute = AdminCakeFlavoursRouteImport.update({
   path: '/admin/cake-flavours',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminBrownieTubsRoute = AdminBrownieTubsRouteImport.update({
+  id: '/admin/brownie-tubs',
+  path: '/admin/brownie-tubs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   id: '/admin/analytics',
   path: '/admin/analytics',
@@ -153,16 +183,20 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/brownie-cakes': typeof BrownieCakesRoute
+  '/brownie-tubs': typeof BrownieTubsRoute
   '/brownies': typeof BrowniesRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/cookie-tins': typeof CookieTinsRoute
+  '/diwali-hampers': typeof DiwaliHampersRoute
   '/gifting': typeof GiftingRoute
   '/grain-crumbs-lite': typeof GrainCrumbsLiteRoute
   '/grain-crumbs-pro': typeof GrainCrumbsProRoute
   '/order': typeof OrderRoute
+  '/signature-assorted-box': typeof SignatureAssortedBoxRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/brownie-tubs': typeof AdminBrownieTubsRoute
   '/admin/cake-flavours': typeof AdminCakeFlavoursRoute
   '/admin/change-password': typeof AdminChangePasswordRoute
   '/admin/cookie-tins': typeof AdminCookieTinsRoute
@@ -172,22 +206,27 @@ export interface FileRoutesByFullPath {
   '/admin/pages': typeof AdminPagesRoute
   '/admin/pro': typeof AdminProRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/brownie-cakes': typeof BrownieCakesRoute
+  '/brownie-tubs': typeof BrownieTubsRoute
   '/brownies': typeof BrowniesRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/cookie-tins': typeof CookieTinsRoute
+  '/diwali-hampers': typeof DiwaliHampersRoute
   '/gifting': typeof GiftingRoute
   '/grain-crumbs-lite': typeof GrainCrumbsLiteRoute
   '/grain-crumbs-pro': typeof GrainCrumbsProRoute
   '/order': typeof OrderRoute
+  '/signature-assorted-box': typeof SignatureAssortedBoxRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/brownie-tubs': typeof AdminBrownieTubsRoute
   '/admin/cake-flavours': typeof AdminCakeFlavoursRoute
   '/admin/change-password': typeof AdminChangePasswordRoute
   '/admin/cookie-tins': typeof AdminCookieTinsRoute
@@ -197,6 +236,7 @@ export interface FileRoutesByTo {
   '/admin/pages': typeof AdminPagesRoute
   '/admin/pro': typeof AdminProRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
@@ -204,16 +244,20 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/brownie-cakes': typeof BrownieCakesRoute
+  '/brownie-tubs': typeof BrownieTubsRoute
   '/brownies': typeof BrowniesRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/cookie-tins': typeof CookieTinsRoute
+  '/diwali-hampers': typeof DiwaliHampersRoute
   '/gifting': typeof GiftingRoute
   '/grain-crumbs-lite': typeof GrainCrumbsLiteRoute
   '/grain-crumbs-pro': typeof GrainCrumbsProRoute
   '/order': typeof OrderRoute
+  '/signature-assorted-box': typeof SignatureAssortedBoxRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/brownie-tubs': typeof AdminBrownieTubsRoute
   '/admin/cake-flavours': typeof AdminCakeFlavoursRoute
   '/admin/change-password': typeof AdminChangePasswordRoute
   '/admin/cookie-tins': typeof AdminCookieTinsRoute
@@ -223,6 +267,7 @@ export interface FileRoutesById {
   '/admin/pages': typeof AdminPagesRoute
   '/admin/pro': typeof AdminProRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -231,16 +276,20 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/brownie-cakes'
+    | '/brownie-tubs'
     | '/brownies'
     | '/cart'
     | '/contact'
     | '/cookie-tins'
+    | '/diwali-hampers'
     | '/gifting'
     | '/grain-crumbs-lite'
     | '/grain-crumbs-pro'
     | '/order'
+    | '/signature-assorted-box'
     | '/sitemap.xml'
     | '/admin/analytics'
+    | '/admin/brownie-tubs'
     | '/admin/cake-flavours'
     | '/admin/change-password'
     | '/admin/cookie-tins'
@@ -250,22 +299,27 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/pro'
     | '/admin/products'
+    | '/admin/reset-password'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/brownie-cakes'
+    | '/brownie-tubs'
     | '/brownies'
     | '/cart'
     | '/contact'
     | '/cookie-tins'
+    | '/diwali-hampers'
     | '/gifting'
     | '/grain-crumbs-lite'
     | '/grain-crumbs-pro'
     | '/order'
+    | '/signature-assorted-box'
     | '/sitemap.xml'
     | '/admin/analytics'
+    | '/admin/brownie-tubs'
     | '/admin/cake-flavours'
     | '/admin/change-password'
     | '/admin/cookie-tins'
@@ -275,22 +329,27 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/pro'
     | '/admin/products'
+    | '/admin/reset-password'
     | '/admin'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/brownie-cakes'
+    | '/brownie-tubs'
     | '/brownies'
     | '/cart'
     | '/contact'
     | '/cookie-tins'
+    | '/diwali-hampers'
     | '/gifting'
     | '/grain-crumbs-lite'
     | '/grain-crumbs-pro'
     | '/order'
+    | '/signature-assorted-box'
     | '/sitemap.xml'
     | '/admin/analytics'
+    | '/admin/brownie-tubs'
     | '/admin/cake-flavours'
     | '/admin/change-password'
     | '/admin/cookie-tins'
@@ -300,6 +359,7 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/pro'
     | '/admin/products'
+    | '/admin/reset-password'
     | '/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -307,16 +367,20 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   BrownieCakesRoute: typeof BrownieCakesRoute
+  BrownieTubsRoute: typeof BrownieTubsRoute
   BrowniesRoute: typeof BrowniesRoute
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
   CookieTinsRoute: typeof CookieTinsRoute
+  DiwaliHampersRoute: typeof DiwaliHampersRoute
   GiftingRoute: typeof GiftingRoute
   GrainCrumbsLiteRoute: typeof GrainCrumbsLiteRoute
   GrainCrumbsProRoute: typeof GrainCrumbsProRoute
   OrderRoute: typeof OrderRoute
+  SignatureAssortedBoxRoute: typeof SignatureAssortedBoxRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminBrownieTubsRoute: typeof AdminBrownieTubsRoute
   AdminCakeFlavoursRoute: typeof AdminCakeFlavoursRoute
   AdminChangePasswordRoute: typeof AdminChangePasswordRoute
   AdminCookieTinsRoute: typeof AdminCookieTinsRoute
@@ -326,6 +390,7 @@ export interface RootRouteChildren {
   AdminPagesRoute: typeof AdminPagesRoute
   AdminProRoute: typeof AdminProRoute
   AdminProductsRoute: typeof AdminProductsRoute
+  AdminResetPasswordRoute: typeof AdminResetPasswordRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -336,6 +401,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signature-assorted-box': {
+      id: '/signature-assorted-box'
+      path: '/signature-assorted-box'
+      fullPath: '/signature-assorted-box'
+      preLoaderRoute: typeof SignatureAssortedBoxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/order': {
@@ -366,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GiftingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/diwali-hampers': {
+      id: '/diwali-hampers'
+      path: '/diwali-hampers'
+      fullPath: '/diwali-hampers'
+      preLoaderRoute: typeof DiwaliHampersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cookie-tins': {
       id: '/cookie-tins'
       path: '/cookie-tins'
@@ -394,6 +473,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrowniesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/brownie-tubs': {
+      id: '/brownie-tubs'
+      path: '/brownie-tubs'
+      fullPath: '/brownie-tubs'
+      preLoaderRoute: typeof BrownieTubsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/brownie-cakes': {
       id: '/brownie-cakes'
       path: '/brownie-cakes'
@@ -420,6 +506,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/reset-password': {
+      id: '/admin/reset-password'
+      path: '/admin/reset-password'
+      fullPath: '/admin/reset-password'
+      preLoaderRoute: typeof AdminResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/products': {
@@ -485,6 +578,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCakeFlavoursRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/brownie-tubs': {
+      id: '/admin/brownie-tubs'
+      path: '/admin/brownie-tubs'
+      fullPath: '/admin/brownie-tubs'
+      preLoaderRoute: typeof AdminBrownieTubsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/analytics': {
       id: '/admin/analytics'
       path: '/admin/analytics'
@@ -499,16 +599,20 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   BrownieCakesRoute: BrownieCakesRoute,
+  BrownieTubsRoute: BrownieTubsRoute,
   BrowniesRoute: BrowniesRoute,
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
   CookieTinsRoute: CookieTinsRoute,
+  DiwaliHampersRoute: DiwaliHampersRoute,
   GiftingRoute: GiftingRoute,
   GrainCrumbsLiteRoute: GrainCrumbsLiteRoute,
   GrainCrumbsProRoute: GrainCrumbsProRoute,
   OrderRoute: OrderRoute,
+  SignatureAssortedBoxRoute: SignatureAssortedBoxRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminBrownieTubsRoute: AdminBrownieTubsRoute,
   AdminCakeFlavoursRoute: AdminCakeFlavoursRoute,
   AdminChangePasswordRoute: AdminChangePasswordRoute,
   AdminCookieTinsRoute: AdminCookieTinsRoute,
@@ -518,6 +622,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminPagesRoute: AdminPagesRoute,
   AdminProRoute: AdminProRoute,
   AdminProductsRoute: AdminProductsRoute,
+  AdminResetPasswordRoute: AdminResetPasswordRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 export const routeTree = rootRouteImport
