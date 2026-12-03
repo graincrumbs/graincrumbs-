@@ -119,6 +119,7 @@ function PostEditor({
   const [uploading, setUploading] = useState(false);
   const [addingPhoto, setAddingPhoto] = useState(false);
   const [photoNote, setPhotoNote] = useState("");
+  const [asGallery, setAsGallery] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -156,10 +157,17 @@ function PostEditor({
     try {
       const alt = photoNote.replace(/[\[\]\n\r]/g, " ").trim();
       let snippet = "";
+      let n = 0;
       for (const file of Array.from(files)) {
         const url = await uploadToBucket(file);
-        snippet += `\n\n![${alt}](${url})\n\n`;
+        n += 1;
+        if (asGallery) {
+          snippet += `![${alt || "Slide " + n}](${url})\n`;
+        } else {
+          snippet += `\n\n![${alt}](${url})\n\n`;
+        }
       }
+      if (asGallery) snippet = `\n\n:::gallery\n${snippet}:::\n\n`;
       const pos = textRef.current ? textRef.current.selectionStart : null;
       setForm((f) => {
         const at = pos === null ? f.content.length : Math.min(pos, f.content.length);
@@ -299,8 +307,19 @@ function PostEditor({
                   }}
                 />
               </label>
+              <label className="flex w-full cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={asGallery}
+                  onChange={(e) => setAsGallery(e.target.checked)}
+                  className="h-4 w-4"
+                />
+                Show these photos as a <strong>swipe gallery</strong> (like Instagram slides)
+              </label>
               <p className="w-full text-xs text-muted-foreground">
-                Click where you want the photo in your text, then add it. You can pick several at once.
+                Click where you want the photos in your text, then add them. You can pick several at once.
+                For a gallery at the very top, put it at the start of the article and the cover photo is
+                hidden on the article page.
               </p>
             </div>
             <div className="mb-2 flex gap-2">
@@ -347,6 +366,7 @@ function PostEditor({
 > a highlighted quote
 [link text](https://example.com)
 ![photo description](https://image-link)
+:::gallery   (swipe gallery: photo lines, then :::)
 ---  (a divider line)`}</pre>
             </details>
           </Field>
