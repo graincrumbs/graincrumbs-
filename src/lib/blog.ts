@@ -78,13 +78,19 @@ export function formatPostDate(iso: string | null) {
 }
 
 export function readingMinutes(content: string) {
-  const words = content.trim().split(/\s+/).filter(Boolean).length;
+  const words = content
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/^:::.*$/gm, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
 
 /** Plain-text summary used when no excerpt was written. */
 export function plainSummary(content: string, max = 160) {
   const text = content
+    .replace(/:::\s*gallery[\s\S]*?(:::|$)/gi, "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/[#>*_`-]/g, "")
