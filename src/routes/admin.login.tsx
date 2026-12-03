@@ -22,7 +22,7 @@ function AdminLogin() {
   useEffect(() => {
     const hash = window.location.hash;
     if (hash.includes("type=recovery")) {
-      window.location.replace(`/admin/forgot-password${hash}`);
+      window.location.replace(`/admin/reset-password${hash}`);
       return;
     }
 
