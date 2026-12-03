@@ -45,6 +45,7 @@ export function SiteFooter() {
             <li><Link to="/brownie-cakes" className="underline-link">Brownie Cakes</Link></li>
             <li><Link to="/gifting" className="underline-link">Gifting</Link></li>
             <li><Link to="/about" className="underline-link">Our Story</Link></li>
+            <li><Link to="/blog" className="underline-link">Blog</Link></li>
             <li><Link to="/order" className="underline-link">Order Now</Link></li>
           </ul>
         </div>
