@@ -587,7 +587,7 @@ function AdminBlog() {
               key={p.id}
               className="flex flex-wrap items-center justify-between gap-4 rounded-[1.25rem] border border-border bg-card p-4 md:p-5"
             >
-              <div className="flex min-w-0 items-center gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
                 {p.cover_image_url ? (
                   <img src={p.cover_image_url} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
                 ) : (
@@ -601,7 +601,7 @@ function AdminBlog() {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <StatusPill post={p} />
                 {p.status === "published" && (
                   <Link to="/blog/$slug" params={{ slug: p.slug }} target="_blank" className="btn-outline text-xs">
