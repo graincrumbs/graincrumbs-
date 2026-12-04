@@ -35,12 +35,12 @@ function Gallery({ slides }: { slides: Slide[] }) {
         style={{ scrollbarWidth: "none" }}
       >
         {slides.map((s, n) => (
-          <div key={n} className="flex min-w-full shrink-0 snap-center justify-center">
+          <div key={n} className="flex w-full min-w-full max-w-full flex-none snap-center justify-center">
             <img
               src={s.src}
               alt={s.alt}
               loading={n === 0 ? "eager" : "lazy"}
-              className="max-h-[75vh] w-auto max-w-full object-contain"
+              className="h-auto max-h-[75vh] w-full object-contain"
             />
           </div>
         ))}
