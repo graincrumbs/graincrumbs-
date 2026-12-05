@@ -5,8 +5,8 @@ import { Check, ShoppingBag } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { useCart } from "@/lib/cart-context";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
+import { useCookieTins } from "@/lib/use-cookie-tins";
 import {
-  COOKIE_TINS,
   TIN_IMAGE,
   TIN_PROMISES,
   TIN_SIZES,
@@ -21,6 +21,7 @@ import {
  */
 export function CookieTinShowcase({ showLink = false }: { showLink?: boolean }) {
   const [size, setSize] = useState<TinSize>("duo");
+  const { tins, ready } = useCookieTins();
   const { addItem } = useCart();
   const navigate = useNavigate();
   const current = TIN_SIZES.find((s) => s.key === size)!;
@@ -95,18 +96,24 @@ export function CookieTinShowcase({ showLink = false }: { showLink?: boolean }) 
 
         {/* Flavours */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {COOKIE_TINS.map((tin) => (
+          {tins.map((tin) => (
             <div key={tin.slug} className="flex flex-col rounded-[1.75rem] bg-white p-6 shadow-sm ring-1 ring-border md:p-7">
               <h3 className="font-display text-2xl font-semibold text-[color:var(--chocolate-dark)] md:text-3xl">
                 {tin.name}
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">{tin.blurb}</p>
               <p className="mt-4 font-display text-2xl font-bold text-[color:var(--chocolate)]" aria-live="polite">
-                {size === "duo" && <span className="mr-1.5 text-base font-semibold">from</span>}
-                {formatPrice(tin.prices[size])}
+                {ready ? (
+                  <>
+                    {size === "duo" && <span className="mr-1.5 text-base font-semibold">from</span>}
+                    {formatPrice(tin.prices[size])}
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">…</span>
+                )}
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                <button type="button" onClick={() => add(tin)} className="btn-primary px-5 py-2.5 text-xs">
+                <button type="button" onClick={() => add(tin)} disabled={!ready} className="btn-primary px-5 py-2.5 text-xs disabled:opacity-60">
                   <ShoppingBag className="h-4 w-4" /> Add to cart
                 </button>
                 <a
