@@ -16,6 +16,7 @@ const giftingImg = "/assets/grain-crumbs/gifting-premium.png";
 const hero = "/assets/grain-crumbs/hero-premium.png";
 const cakeImg = "/assets/grain-crumbs/brownie-cake-feature.png";
 import { Reveal } from "@/components/Reveal";
+import { CookieTinShowcase } from "@/components/CookieTinShowcase";
 import { useLiveProducts } from "@/lib/use-products";
 import { useSitePage } from "@/lib/use-site-page";
 import { WHATSAPP_ORDER_URL, WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
