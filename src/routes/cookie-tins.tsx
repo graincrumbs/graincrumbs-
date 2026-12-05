@@ -3,7 +3,7 @@ import { Ban, Cookie, Gift, Heart, Leaf, ShieldCheck, Wheat } from "lucide-react
 import { Reveal } from "@/components/Reveal";
 import { CookieTinShowcase } from "@/components/CookieTinShowcase";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
-import { BULK_DISCOUNTS, TIN_FEATURES, TIN_FOOTNOTE, TIN_IMAGE } from "@/lib/cookie-tins";
+import { TIN_FEATURES, TIN_FOOTNOTE, TIN_IMAGE } from "@/lib/cookie-tins";
 
 export const Route = createFileRoute("/cookie-tins")({
   head: () => ({
