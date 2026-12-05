@@ -18,7 +18,6 @@ export type TinRow = {
 // The table is new, so it is not in the generated Supabase types yet.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const tinsTable = () => (supabase as any).from("cookie_tin_flavours");
-
 /**
  * Public site: the live menu from Supabase (edited in Admin -> Cookie Tins).
  * `ready` is false until it has loaded, so a stale price is never flashed.
