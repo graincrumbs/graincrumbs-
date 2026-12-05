@@ -43,6 +43,7 @@ export function SiteFooter() {
             <li><Link to="/brownies" className="underline-link">Brownies</Link></li>
             <li><Link to="/brownie-tubs" className="underline-link">Brownie Tubs</Link></li>
             <li><Link to="/brownie-cakes" className="underline-link">Brownie Cakes</Link></li>
+            <li><Link to="/cookie-tins" className="underline-link">Cookie Tins</Link></li>
             <li><Link to="/gifting" className="underline-link">Gifting</Link></li>
             <li><Link to="/about" className="underline-link">Our Story</Link></li>
             <li><Link to="/blog" className="underline-link">Blog</Link></li>
