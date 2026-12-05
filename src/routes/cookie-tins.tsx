@@ -29,7 +29,7 @@ const featureIcons = [Wheat, Ban, ShieldCheck, Cookie, Leaf, Heart];
 
 function Page() {
   const bulkHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    "Hi Grain Crumbs! I'd like to ask about bulk Cookie Tin orders.\n\nQuantity:\nCity:\nDate needed:",
+    "Hi Grain Crumbs! I'd like to enquire about bulk orders, gifting or B2B.",
   )}`;
 
   return (
@@ -48,7 +48,9 @@ function Page() {
             </span>
             <h1 className="mt-5 font-display text-[clamp(2.4rem,7vw,4.5rem)] leading-[1.05] tracking-tight">
               Viral Cookie Tin
-              <span className="block italic text-[color:var(--chocolate)]">Spoon it. Share it.</span>
+              <span className="block italic text-[color:var(--chocolate)]">
+                Spoon it. Share it.
+              </span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
               Warm, gooey cookie in a keepsake tin. Baked in small batches with pure butter and real
@@ -76,7 +78,9 @@ function Page() {
         <div className="container-prose">
           <Reveal className="text-center">
             <p className="eyebrow">What goes in</p>
-            <h2 className="mt-3 font-display text-4xl md:text-5xl">Made with care</h2>
+            <h2 className="mt-3 font-display text-4xl md:text-5xl">
+              Made with care
+            </h2>
           </Reveal>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {TIN_FEATURES.map((f, i) => {
@@ -92,7 +96,9 @@ function Page() {
               );
             })}
           </div>
-          <p className="mt-6 text-center text-xs text-muted-foreground">{TIN_FOOTNOTE}</p>
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            {TIN_FOOTNOTE}
+          </p>
         </div>
       </section>
 
@@ -100,18 +106,19 @@ function Page() {
         <div className="container-prose max-w-3xl">
           <div className="card-warm p-7 text-center md:p-10">
             <Gift className="mx-auto h-8 w-8 text-[color:var(--gold)]" />
-            <h2 className="mt-3 font-display text-3xl md:text-4xl">Bulk &amp; corporate gifting</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Ordering for a team, an event or a festival?</p>
-            <dl className="mx-auto mt-6 max-w-sm divide-y divide-border text-left">
-              {BULK_DISCOUNTS.map((b) => (
-                <div key={b.range} className="flex justify-between py-3">
-                  <dt>{b.range}</dt>
-                  <dd className="font-semibold text-[color:var(--chocolate)]">{b.off}</dd>
-                </div>
-              ))}
-            </dl>
-            <a href={bulkHref} target="_blank" rel="noopener noreferrer" className="btn-primary mt-7">
-              Ask about bulk orders
+            <h2 className="mt-3 font-display text-3xl md:text-4xl">
+              Bulk Orders, Gifting &amp; B2B
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              For bulk orders, gifting or B2B enquiries, connect with us on WhatsApp.
+            </p>
+            <a
+              href={bulkHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary mt-7"
+            >
+              Connect on WhatsApp
             </a>
           </div>
         </div>
