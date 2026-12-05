@@ -57,12 +57,6 @@ export const TIN_FEATURES = [
 export const TIN_FOOTNOTE =
   "*Nutella and Biscoff contain refined sugar. Biscoff contains wheat. The cookie base is gluten-free and maida-free.";
 
-export const BULK_DISCOUNTS = [
-  { range: "10 to 49 tins", off: "10% off" },
-  { range: "50 to 99 tins", off: "20% off" },
-  { range: "100+ tins", off: "35% off" },
-];
-
 export const TIN_IMAGE = "/assets/grain-crumbs/cookie-tins/cookie-main-new.png";
 
 export function formatPrice(n: number) {
