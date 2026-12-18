@@ -1,10 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Wheat,
-  Sparkles,
-  Cookie,
-  Ban,
-  Leaf,
   Heart,
   ArrowRight,
   Quote,
@@ -13,24 +8,11 @@ import {
 import founderImg from "@/assets/founder.jpg";
 const giftingImg = "/assets/grain-crumbs/gifting-premium.png";
 
-const hero = "/assets/grain-crumbs/hero-premium.png";
 const cakeImg = "/assets/grain-crumbs/brownie-cake-feature.png";
 import { Reveal } from "@/components/Reveal";
-import { CookieTinShowcase } from "@/components/CookieTinShowcase";
 import { useLiveProducts } from "@/lib/use-products";
-import { useSitePage } from "@/lib/use-site-page";
 import { WHATSAPP_ORDER_URL, WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
 import { useGoogleReviews } from "@/lib/use-google-reviews";
-
-// Clean, single source of truth for the 5 core menus the client wants
-// front-and-center on the homepage (fixes: "Brownie Tub not visible on 1st page").
-const MENUS = [
-  { to: "/brownies", label: "View Brownie Menu" },
-  { to: "/brownie-tubs", label: "View Brownie Tub Menu" },
-  { to: "/brownie-cakes", label: "View Brownie Cake Menu" },
-  { to: "/signature-assorted-box", label: "View Assorted Boxes Menu" },
-  { to: "/gifting", label: "View Festive/Personal Gifting Menu" },
-] as const;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -55,9 +37,8 @@ function Home() {
   return (
     <>
       <Hero />
-      <MenuMenu />
-      <WhyUs />
-      <Collections />
+      <OurMenu />
+      <GoodStuff />
       <Flavours />
       <BrownieCakes />
       <ComparisonTable />
@@ -75,8 +56,8 @@ function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div className="grain absolute inset-0 opacity-60" aria-hidden />
-      <div className="container-prose relative grid items-center gap-10 pt-12 pb-16 md:grid-cols-[1.05fr_1fr] md:pt-24 md:pb-28">
-        <div>
+      <div className="container-prose relative pt-12 pb-6 md:pt-24 md:pb-10">
+        <div className="max-w-3xl">
           <Reveal>
             <div className="flex flex-wrap items-center gap-3">
               <p className="divider-gold eyebrow">Made fresh</p>
@@ -90,18 +71,18 @@ function Hero() {
           </Reveal>
           <Reveal delay={120}>
             <h1 className="mt-5 font-display text-[clamp(2.1rem,8vw,4.75rem)] leading-[1.05] tracking-tight md:mt-6">
-              Brownies made
-              <span className="italic text-[color:var(--chocolate)]"> differently</span>.
+              100% Gluten-Free
+              <span className="italic text-[color:var(--chocolate)]"> Bakehouse</span>.
             </h1>
           </Reveal>
           <Reveal delay={240}>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:mt-7 md:text-lg">
               Made with <em className="not-italic font-medium text-foreground">Ragi, Foxtail Millet,
-              Oats & Sorghum.</em> Sweetened with jaggery. Crafted with premium couverture chocolate.
+              Oats & Sorghum.</em> Sweetened with jaggery. Crafted with pure butter and premium
+              couverture chocolate.
             </p>
           </Reveal>
           <Reveal delay={360}>
-            {/* Simplified: 2 clear actions only. Full menu list lives in the "Choose a Menu" section below. */}
             <div className="mt-7 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap md:mt-9">
               <Link to="/order" className="btn-primary w-full sm:w-auto">
                 Order Now <ArrowRight className="h-4 w-4" />
@@ -119,246 +100,175 @@ function Hero() {
               </a>
             </div>
           </Reveal>
-          <Reveal delay={500}>
-            <dl className="mt-12 grid max-w-md grid-cols-2 gap-6 border-t border-border/70 pt-8 text-sm">
-              <div>
-                <dt className="text-muted-foreground">Flour Used</dt>
-                <dd className="mt-1 font-display text-xl">Millet-Based Flour Blend</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Chocolate</dt>
-                <dd className="mt-1 font-display text-xl">Couverture</dd>
-              </div>
-            </dl>
-          </Reveal>
         </div>
-
-        <Reveal delay={200} className="relative">
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] bg-[color:var(--cream-dark)] shadow-[var(--shadow-warm)]">
-            <img
-              src={hero}
-              alt="Grain Crumbs signature chocolate walnut brownie"
-              width={1600}
-              height={2000}
-              className="h-full w-full object-cover"
-            />
-            <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[color:var(--gold)]/30" />
-          </div>
-          <div className="absolute -left-6 -bottom-6 hidden w-56 rotate-[-4deg] rounded-2xl bg-card p-5 shadow-[var(--shadow-soft)] ring-1 ring-[color:var(--gold)]/30 md:block">
-            <p className="eyebrow">A mother's recipe</p>
-            <p className="mt-2 font-display text-lg leading-snug">
-              "Made for my daughter. Loved by everyone."
-            </p>
-          </div>
-          <div className="absolute -right-4 top-8 hidden rounded-full bg-[color:var(--gold)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--chocolate-dark)] shadow-md md:block">
-            No Maida · No Refined Sugar
-          </div>
-        </Reveal>
       </div>
     </section>
   );
 }
 
-// Clean, uncluttered menu picker — the one thing every visitor should see
-// on the first screen: 5 clear menus, each leading straight to its page.
-function MenuMenu() {
+type MenuCard = {
+  name: string;
+  points: string[];
+  cta: string;
+  to?: "/brownies" | "/brownie-cakes" | "/cookie-tins";
+  whatsapp?: boolean;
+};
+
+// One card per menu. Dark / light cards alternate (the existing card styles).
+const menuCards: MenuCard[] = [
+  {
+    name: "Brownies",
+    points: [
+      "Millet-Based Flour",
+      "Sweetened with Jaggery (Monk Fruit on Request)",
+      "Intentionally Less Sweet",
+      "Premium Couverture Chocolate",
+      "Freshly Made",
+    ],
+    cta: "Order New York-Style Brownies",
+    to: "/brownies",
+  },
+  {
+    name: "Cakes & Bentos",
+    points: [
+      "Millet-Based Flour",
+      "Sweetened with Jaggery (Monk Fruit on Request)",
+      "Intentionally Less Sweet",
+      "Made with Pure Butter",
+      "Freshly Made to Order",
+    ],
+    cta: "Order Cakes & Bentos",
+    to: "/brownie-cakes",
+  },
+  {
+    name: "Mini Cookies",
+    points: [
+      "Millet-Based Flour",
+      "Sweetened with Jaggery (Monk Fruit on Request)",
+      "Made with Pure Butter",
+      "Bite-Sized & Perfectly Crunchy",
+      "Six Handcrafted Flavours",
+    ],
+    cta: "Order Mini Cookies",
+    whatsapp: true,
+  },
+  {
+    name: "Cookie Tins",
+    points: [
+      "Millet-Based Flour",
+      "Sweetened with Jaggery (Monk Fruit on Request)",
+      "Premium Couverture Chocolate",
+      "Made with Pure Butter",
+      "Gooey, Indulgent & Scoopable",
+    ],
+    cta: "Order Viral Cookie Tins",
+    to: "/cookie-tins",
+  },
+  {
+    name: "Designer Chocolates",
+    points: [
+      "Dark Couverture Chocolate",
+      "Milk Couverture Chocolate",
+      "White Couverture Chocolate",
+      "Premium Dry Fruits",
+      "Delightful Dried Berries",
+    ],
+    cta: "Order Designer Chocolates",
+    whatsapp: true,
+  },
+  {
+    name: "Grain Crumbs Gifting",
+    points: [
+      "Mix & Match Your Favourite Treats",
+      "Create Your Own Custom Hamper",
+      "Thoughtful Gifts for Every Occasion",
+    ],
+    cta: "Enquire on WhatsApp",
+    whatsapp: true,
+  },
+];
+
+function OurMenu() {
   return (
-    <section id="our-menus" className="section scroll-mt-24 pt-0 md:pt-0">
+    <section id="our-menus" className="section scroll-mt-24 pt-6 md:pt-10">
       <div className="container-prose">
         <Reveal className="text-center">
-          <p className="eyebrow">Explore</p>
-          <h2 className="mt-3 font-display text-3xl md:text-4xl">Choose a Menu</h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground md:text-base">
-            Pick a category, browse the flavours, then order online or on WhatsApp.
-          </p>
+          <h2 className="font-display text-4xl md:text-5xl">Explore Our Menu</h2>
         </Reveal>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {MENUS.map((m, i) => (
-            <Reveal key={m.to} delay={i * 80}>
-              <Link
-                to={m.to}
-                className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-6 text-center transition-all hover:border-[color:var(--gold)] hover:shadow-md sm:text-left"
-              >
-                <span className="font-display text-lg leading-snug">{m.label}</span>
-                <span className="inline-flex items-center justify-center gap-2 text-sm font-medium text-[color:var(--chocolate)] group-hover:text-[color:var(--gold)] sm:justify-start">
-                  Browse <ArrowRight className="h-4 w-4" />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <Link to="/order" className="btn-primary w-full sm:w-auto">
-            Place an Order <ArrowRight className="h-4 w-4" />
-          </Link>
-          <a href={WHATSAPP_ORDER_URL} target="_blank" rel="noreferrer" className="btn-outline w-full sm:w-auto">
-            Order on WhatsApp
-          </a>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-const why = [
-  { icon: Wheat, title: "Millet-Based Flour Blend Only", text: "Ragi, Foxtail, Oats, Jowar, And Sorghum ." },
-  { icon: Leaf, title: "Sweetened with Jaggery, Monkfruit, And Stevia", text: "Naturally, Never Refined." },
-  { icon: Cookie, title: "Couverture Chocolate", text: "Premium, Real, Glossy." },
-  { icon: Ban, title: "No Maida", text: "Ever. We Don't Compromise." },
-  { icon: Ban, title: "No Refined Sugar", text: "Not At All." },
-  { icon: Sparkles, title: "No Preservatives", text: "Made Fresh To Order." },
-];
-
-function WhyUs() {
-  return (
-    <section className="section bg-[color:var(--cream-dark)]/40">
-      <div className="container-prose">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Why Grain Crumbs</p>
-          <h2 className="mt-4 font-display text-4xl md:text-5xl">
-            Everything you love about brownies.
-            <span className="block italic text-[color:var(--chocolate)]">Nothing you don't.</span>
-          </h2>
-        </Reveal>
-
-        {/* FIX 2: Mobile — icon left of text (flex row), desktop — icon above text (block) */}
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {why.map((w, i) => (
-            <Reveal key={w.title} delay={i * 70}>
-              <div className="card-warm flex h-full items-start gap-4 p-5 md:block md:p-7">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[color:var(--cream)] text-[color:var(--chocolate)] ring-1 ring-[color:var(--gold)]/40 md:h-12 md:w-12">
-                  <w.icon className="h-4 w-4 md:h-5 md:w-5" />
-                </div>
-                <div>
-                  <h3 className="mt-0 font-display text-xl md:mt-5 md:text-2xl">{w.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{w.text}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal delay={300} className="mt-14">
-          <div className="relative overflow-hidden rounded-3xl">
-            <img
-              src="/assets/grain-crumbs/brownie-tray-process.png"
-              alt="Grain Crumbs brownie tray with walnuts, hazelnuts and chocolate chips"
-              width={1600}
-              height={900}
-              loading="lazy"
-              className="h-72 w-full object-cover md:h-[420px]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[color:var(--chocolate-dark)]/70 via-transparent to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6 md:bottom-10 md:left-10">
-              <p className="eyebrow font-semibold text-white tracking-[0.2em] uppercase [text-shadow:0_3px_10px_rgba(0,0,0,1)]">
-                Ingredient-first
-              </p>
-              <p className="mt-2 max-w-xl font-display text-2xl text-white md:text-3xl [text-shadow:0_2px_8px_rgba(0,0,0,0.55)]">
-                Millets you'd cook with at home. Chocolate you'd never compromise on.
-              </p>
-            </div>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-const collections = [
-  {
-    name: "Grain Crumbs Classic",
-    status: "Available now",
-    available: true,
-    to: "/brownies" as const,
-    points: [
-      "Millet Flour Based",
-      "Sweetened With Jaggery",
-      "No Refined Sugar",
-      "Premium Couverture Chocolate",
-      "Freshly Made To Order",
-    ],
-  },
-  {
-    name: "Grain Crumbs Lite",
-    status: "Coming soon",
-    available: false,
-    to: "/grain-crumbs-lite" as const,
-    points: ["Jaggery + Monk Fruit", "Reduced Added Sugar", "Lower-GI Focus"],
-  },
-  {
-    name: "Grain Crumbs Pro",
-    status: "Coming soon",
-    available: false,
-    to: "/grain-crumbs-pro" as const,
-    points: ["High Protein", "Millet Based", "Fitness Focused"],
-  },
-  {
-    name: "Cookie Cake Tins",
-    status: "Coming soon",
-    available: false,
-    to: "/cookie-tins" as const,
-    points: ["Premium Oozy Cookie Cake Tins", "Keepsake Gifting Tins", "In Scrumptious Flavours"],
-  },
-];
-
-function Collections() {
-  const { page: litePage } = useSitePage("grain-crumbs-lite");
-  const { page: proPage } = useSitePage("grain-crumbs-pro");
-  const { page: cookiePage } = useSitePage("cookie-tins");
-  const statusFor = (slug: string) => {
-    const page = slug === "grain-crumbs-lite" ? litePage : slug === "grain-crumbs-pro" ? proPage : cookiePage;
-    return page.status === "live" ? { status: "Available now", available: true } : { status: "Coming soon", available: false };
-  };
-  return (
-    <section id="collections" className="section scroll-mt-24">
-      <div className="container-prose">
-        <Reveal className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className="eyebrow">Our Collections</p>
-            <h2 className="mt-3 font-display text-4xl md:text-5xl">A brownie for every you.</h2>
-          </div>
-          <p className="max-w-md text-sm text-muted-foreground">
-            Four thoughtfully designed ranges — from the indulgent classic to lighter,
-            higher-protein and beautifully-tinned companions on the way.
-          </p>
-        </Reveal>
-
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {collections.map((c, i) => {
-            const live = c.available ? { status: c.status, available: c.available } : statusFor(c.to.replace("/", ""));
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {menuCards.map((c, i) => {
+            const dark = i % 2 === 0;
+            const ctaCls = `inline-flex items-center gap-2 text-sm font-medium tracking-wide ${
+              dark
+                ? "text-[color:var(--gold-soft)] hover:text-[color:var(--gold)]"
+                : "text-[color:var(--chocolate)] hover:text-[color:var(--chocolate-dark)]"
+            }`;
             return (
-            <Reveal key={c.name} delay={i * 100}>
-              <article className={`relative flex h-full flex-col rounded-2xl border p-7 transition-all ${live.available ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]" : "border-border bg-card"}`}>
-                <span className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-[0.25em] ${live.available ? "bg-[color:var(--gold)] text-[color:var(--chocolate-dark)]" : "border border-border text-muted-foreground"}`}>
-                  {live.status}
-                </span>
-                <h3 className={`mt-5 font-display text-2xl ${live.available ? "text-[color:var(--cream)]" : ""}`}>{c.name}</h3>
-                <ul className="mt-5 space-y-2.5 text-sm">
-                  {c.points.map((p) => (
-                    <li key={p} className="flex items-start gap-2">
-                      <span className={`mt-2 inline-block h-1 w-3 ${live.available ? "bg-[color:var(--gold)]" : "bg-[color:var(--chocolate)]"}`} />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto pt-7">
-                  {live.available ? (
-                    <Link to={c.to} className="inline-flex items-center gap-2 text-sm font-medium tracking-wide text-[color:var(--gold-soft)] hover:text-[color:var(--gold)]">
-                      Order the classic <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  ) : (
-                    <Link to={c.to} className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--chocolate)] hover:text-[color:var(--chocolate-dark)]">
-                      Learn more <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  )}
-                </div>
-              </article>
-            </Reveal>
+              <Reveal key={c.name} delay={i * 80}>
+                <article
+                  className={`relative flex h-full flex-col rounded-2xl border p-7 transition-all ${
+                    dark
+                      ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]"
+                      : "border-border bg-card"
+                  }`}
+                >
+                  <h3 className={`font-display text-2xl ${dark ? "text-[color:var(--cream)]" : ""}`}>{c.name}</h3>
+                  <ul className="mt-5 space-y-2.5 text-sm">
+                    {c.points.map((p) => (
+                      <li key={p} className="flex items-start gap-2">
+                        <span
+                          className={`mt-2 inline-block h-1 w-3 shrink-0 ${
+                            dark ? "bg-[color:var(--gold)]" : "bg-[color:var(--chocolate)]"
+                          }`}
+                        />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto pt-7">
+                    {c.to ? (
+                      <Link to={c.to} className={ctaCls}>
+                        {c.cta} <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    ) : (
+                      <a href={WHATSAPP_ORDER_URL} target="_blank" rel="noreferrer" className={ctaCls}>
+                        {c.cta} <ArrowRight className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              </Reveal>
             );
           })}
         </div>
+      </div>
+    </section>
+  );
+}
+
+const goodStuff = [
+  "No Maida",
+  "No Margarine",
+  "No Added Preservatives",
+  "No Palm Oil",
+  "No Glucose Syrup",
+  "No Refined Sugar in Base",
+];
+
+function GoodStuff() {
+  return (
+    <section className="pb-14 md:pb-20">
+      <div className="container-prose">
+        <Reveal className="text-center">
+          <h2 className="font-display text-3xl md:text-4xl">Only the Good Stuff</h2>
+          <div className="mx-auto mt-4 h-px w-16 bg-[color:var(--gold)]" aria-hidden />
+          <ul className="mx-auto mt-8 grid max-w-xl grid-flow-col grid-rows-3 gap-x-8 gap-y-3 text-left text-sm md:text-base">
+            {goodStuff.map((g) => (
+              <li key={g}>{g}</li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );
