@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  Ban,
   Heart,
   ArrowRight,
   Quote,
@@ -283,17 +284,27 @@ const goodStuff = [
 
 function GoodStuff() {
   return (
-    <section className="pb-14 md:pb-20">
+    <section className="section bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]">
       <div className="container-prose">
         <Reveal className="text-center">
-          <h2 className="font-display text-3xl md:text-4xl">Only the Good Stuff</h2>
-          <div className="mx-auto mt-4 h-px w-16 bg-[color:var(--gold)]" aria-hidden />
-          <ul className="mx-auto mt-8 grid max-w-xl grid-flow-col grid-rows-3 gap-x-8 gap-y-3 text-left text-sm md:text-base">
-            {goodStuff.map((g) => (
-              <li key={g}>{g}</li>
-            ))}
-          </ul>
+          <h2 className="font-display text-3xl text-[color:var(--cream)] md:text-5xl">
+            Only the <span className="italic text-[color:var(--gold-soft)]">Good Stuff</span>
+          </h2>
+          <div className="mx-auto mt-5 h-px w-16 bg-[color:var(--gold)]" aria-hidden />
         </Reveal>
+
+        <ul className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          {goodStuff.map((g, i) => (
+            <Reveal key={g} delay={i * 70}>
+              <li className="flex h-full items-center gap-3 rounded-2xl border border-[color:var(--gold)]/30 bg-white/5 px-4 py-4 md:px-5 md:py-5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[color:var(--gold)] text-[color:var(--chocolate-dark)]">
+                  <Ban className="h-4 w-4" />
+                </span>
+                <span className="text-sm font-medium leading-snug md:text-base">{g}</span>
+              </li>
+            </Reveal>
+          ))}
+        </ul>
       </div>
     </section>
   );
