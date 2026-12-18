@@ -8,6 +8,7 @@ import {
 import founderImg from "@/assets/founder.jpg";
 const giftingImg = "/assets/grain-crumbs/gifting-premium.png";
 
+const hero = "/assets/grain-crumbs/hero-premium.png";
 const cakeImg = "/assets/grain-crumbs/brownie-cake-feature.png";
 import { Reveal } from "@/components/Reveal";
 import { useLiveProducts } from "@/lib/use-products";
@@ -56,8 +57,8 @@ function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div className="grain absolute inset-0 opacity-60" aria-hidden />
-      <div className="container-prose relative pt-12 pb-6 md:pt-24 md:pb-10">
-        <div className="max-w-3xl">
+      <div className="container-prose relative grid items-center gap-10 pt-12 pb-16 md:grid-cols-[1.05fr_1fr] md:pt-24 md:pb-28">
+        <div>
           <Reveal>
             <div className="flex flex-wrap items-center gap-3">
               <p className="divider-gold eyebrow">Made fresh</p>
@@ -83,6 +84,7 @@ function Hero() {
             </p>
           </Reveal>
           <Reveal delay={360}>
+            {/* Simplified: 2 clear actions only. Full menu list lives in the "Choose a Menu" section below. */}
             <div className="mt-7 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap md:mt-9">
               <Link to="/order" className="btn-primary w-full sm:w-auto">
                 Order Now <ArrowRight className="h-4 w-4" />
@@ -101,10 +103,33 @@ function Hero() {
             </div>
           </Reveal>
         </div>
+
+        <Reveal delay={200} className="relative">
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] bg-[color:var(--cream-dark)] shadow-[var(--shadow-warm)]">
+            <img
+              src={hero}
+              alt="Grain Crumbs signature chocolate walnut brownie"
+              width={1600}
+              height={2000}
+              className="h-full w-full object-cover"
+            />
+            <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[color:var(--gold)]/30" />
+          </div>
+          <div className="absolute -left-6 -bottom-6 hidden w-56 rotate-[-4deg] rounded-2xl bg-card p-5 shadow-[var(--shadow-soft)] ring-1 ring-[color:var(--gold)]/30 md:block">
+            <p className="eyebrow">A mother's recipe</p>
+            <p className="mt-2 font-display text-lg leading-snug">
+              "Made for my daughter. Loved by everyone."
+            </p>
+          </div>
+          <div className="absolute -right-4 top-8 hidden rounded-full bg-[color:var(--gold)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--chocolate-dark)] shadow-md md:block">
+            No Maida · No Refined Sugar
+          </div>
+        </Reveal>
       </div>
     </section>
   );
 }
+
 
 type MenuCard = {
   name: string;
@@ -190,7 +215,7 @@ const menuCards: MenuCard[] = [
 
 function OurMenu() {
   return (
-    <section id="our-menus" className="section scroll-mt-24 pt-6 md:pt-10">
+    <section id="our-menus" className="section scroll-mt-24 pt-0 md:pt-0">
       <div className="container-prose">
         <Reveal className="text-center">
           <h2 className="font-display text-4xl md:text-5xl">Explore Our Menu</h2>
