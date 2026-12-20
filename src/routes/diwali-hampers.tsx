@@ -3,8 +3,6 @@ import { ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { diwaliHampers } from "@/lib/diwali-hampers";
 import { DiwaliHamperCard } from "@/components/DiwaliHamperCard";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/diwali-hampers")({
   head: () => ({
@@ -25,8 +23,6 @@ function DiwaliHampersPage() {
 
   return (
     <>
-      <SiteHeader />
-
       <section className="border-b border-border/60 bg-[color:var(--cream-dark)]/35">
         <div className="container-prose py-16 text-center md:py-20">
           <p className="divider-gold eyebrow mx-auto">Corporate &amp; Bulk · Diwali 2026</p>
@@ -52,7 +48,6 @@ function DiwaliHampersPage() {
         </div>
       </section>
 
-      <SiteFooter />
     </>
   );
 }
