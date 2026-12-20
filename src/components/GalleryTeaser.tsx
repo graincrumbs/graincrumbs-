@@ -22,8 +22,11 @@ function pickVariety(items: GalleryItem[], n: number): GalleryItem[] {
 
 /** Homepage section: a collage of recent creations. The whole block opens the gallery. */
 export function GalleryTeaser() {
-  const { items } = useGalleryItems();
+  const { items, loading } = useGalleryItems();
   const tiles = pickVariety(items, 6);
+  // Only photos added from the admin page are shown; no photos = no section.
+  if (loading || tiles.length === 0) return null;
+  const mosaic = tiles.length >= 6;
 
   return (
     <section className="section bg-[color:var(--cream-dark)]/40">
@@ -41,11 +44,11 @@ export function GalleryTeaser() {
             aria-label="Explore our gallery"
             className="group block rounded-3xl border border-border bg-card p-3 shadow-sm transition hover:shadow-md md:p-5"
           >
-            <div className="grid grid-cols-3 gap-2 md:gap-3">
+            <div className={`grid gap-2 md:gap-3 ${mosaic ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-3"}`}>
               {tiles.map((t, i) => (
                 <div
                   key={t.id}
-                  className={`overflow-hidden rounded-2xl bg-muted ${i === 0 ? "col-span-2 row-span-2" : ""}`}
+                  className={`overflow-hidden rounded-2xl bg-muted ${mosaic && i === 0 ? "col-span-2 row-span-2" : ""}`}
                 >
                   <img
                     src={t.image_url}
