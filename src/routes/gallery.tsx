@@ -49,6 +49,7 @@ function GalleryPage() {
         <div className="mx-auto max-w-3xl rounded-3xl bg-[color:var(--cream-dark)]/50 p-5 md:p-8">
           <h1 className="text-center font-display text-4xl md:text-5xl">Our Creations</h1>
 
+          {items.length > 0 && (
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => setCategory("all")} className={chip(category === "all")}>
               All
@@ -59,6 +60,7 @@ function GalleryPage() {
               </button>
             ))}
           </div>
+          )}
 
           <div className="mt-8 grid grid-cols-2 gap-3 md:gap-4">
             {visible.map((item, i) => (
@@ -79,7 +81,10 @@ function GalleryPage() {
             ))}
           </div>
 
-          {!loading && visible.length === 0 && (
+          {!loading && items.length === 0 && (
+            <p className="mt-8 text-center text-sm text-muted-foreground">New photos are coming soon.</p>
+          )}
+          {!loading && items.length > 0 && visible.length === 0 && (
             <p className="mt-8 text-center text-sm text-muted-foreground">No photos in this category yet.</p>
           )}
 
