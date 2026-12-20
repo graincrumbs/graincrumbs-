@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { KeyRound, LogOut } from "lucide-react";
 
 type AdminNavProps = {
-  active?: "orders" | "brownies" | "brownie_tubs" | "cakes" | "cookie_tins" | "blog" | "lite" | "pro";
+  active?: "orders" | "brownies" | "brownie_tubs" | "cakes" | "cookie_tins" | "lite" | "pro" | "gallery";
   onSignOut: () => void;
 };
 
@@ -12,9 +12,9 @@ const links = [
   { key: "brownie_tubs" as const, to: "/admin/brownie-tubs", label: "Brownie Tubs" },
   { key: "cakes" as const, to: "/admin/cake-flavours", label: "Cakes" },
   { key: "cookie_tins" as const, to: "/admin/cookie-tins", label: "Cookie Tins" },
-  { key: "blog" as const, to: "/admin/blog", label: "Blog" },
   { key: "lite" as const, to: "/admin/lite", label: "Lite" },
   { key: "pro" as const, to: "/admin/pro", label: "Pro" },
+  { key: "gallery" as const, to: "/admin/gallery", label: "Gallery" },
 ];
 
 export function AdminNav({ active, onSignOut }: AdminNavProps) {
