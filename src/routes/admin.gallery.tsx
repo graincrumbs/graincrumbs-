@@ -238,7 +238,7 @@ function AdminGallery() {
 
         {shown.length === 0 && (
           <p className="mt-10 text-center text-sm text-muted-foreground">
-            No photos here yet. Add some above. Until you add photos, the website shows a few sample ones.
+            No photos here yet. Add some above. Until you add photos, the gallery section stays hidden on the website.
           </p>
         )}
       </div>
