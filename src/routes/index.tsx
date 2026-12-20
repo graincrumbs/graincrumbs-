@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { GalleryTeaser } from "@/components/GalleryTeaser";
 import {
   Ban,
-  Heart,
   ArrowRight,
   Quote,
   Youtube,
@@ -11,9 +10,7 @@ import founderImg from "@/assets/founder.jpg";
 const giftingImg = "/assets/grain-crumbs/gifting-premium.png";
 
 const hero = "/assets/grain-crumbs/hero-premium.png";
-const cakeImg = "/assets/grain-crumbs/brownie-cake-feature.png";
 import { Reveal } from "@/components/Reveal";
-import { useLiveProducts } from "@/lib/use-products";
 import { WHATSAPP_ORDER_URL, WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
 import { useGoogleReviews } from "@/lib/use-google-reviews";
 
@@ -225,45 +222,50 @@ function OurMenu() {
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {menuCards.map((c, i) => {
             const dark = i % 2 === 0;
+            // The whole card is the link, so the button text is just a label.
+            const cardCls = `group relative flex h-full flex-col rounded-2xl border p-7 transition-all hover:-translate-y-1 hover:shadow-lg ${
+              dark
+                ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]"
+                : "border-border bg-card"
+            }`;
             const ctaCls = `inline-flex items-center gap-2 text-sm font-medium tracking-wide ${
               dark
-                ? "text-[color:var(--gold-soft)] hover:text-[color:var(--gold)]"
-                : "text-[color:var(--chocolate)] hover:text-[color:var(--chocolate-dark)]"
+                ? "text-[color:var(--gold-soft)] group-hover:text-[color:var(--gold)]"
+                : "text-[color:var(--chocolate)] group-hover:text-[color:var(--chocolate-dark)]"
             }`;
+            const inner = (
+              <>
+                <h3 className={`font-display text-2xl ${dark ? "text-[color:var(--cream)]" : ""}`}>{c.name}</h3>
+                <ul className="mt-5 space-y-2.5 text-sm">
+                  {c.points.map((p) => (
+                    <li key={p} className="flex items-start gap-2">
+                      <span
+                        className={`mt-2 inline-block h-1 w-3 shrink-0 ${
+                          dark ? "bg-[color:var(--gold)]" : "bg-[color:var(--chocolate)]"
+                        }`}
+                      />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-auto pt-7">
+                  <span className={ctaCls}>
+                    {c.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </>
+            );
             return (
               <Reveal key={c.name} delay={i * 80}>
-                <article
-                  className={`relative flex h-full flex-col rounded-2xl border p-7 transition-all ${
-                    dark
-                      ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]"
-                      : "border-border bg-card"
-                  }`}
-                >
-                  <h3 className={`font-display text-2xl ${dark ? "text-[color:var(--cream)]" : ""}`}>{c.name}</h3>
-                  <ul className="mt-5 space-y-2.5 text-sm">
-                    {c.points.map((p) => (
-                      <li key={p} className="flex items-start gap-2">
-                        <span
-                          className={`mt-2 inline-block h-1 w-3 shrink-0 ${
-                            dark ? "bg-[color:var(--gold)]" : "bg-[color:var(--chocolate)]"
-                          }`}
-                        />
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto pt-7">
-                    {c.to ? (
-                      <Link to={c.to} className={ctaCls}>
-                        {c.cta} <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    ) : (
-                      <a href={WHATSAPP_ORDER_URL} target="_blank" rel="noreferrer" className={ctaCls}>
-                        {c.cta} <ArrowRight className="h-4 w-4" />
-                      </a>
-                    )}
-                  </div>
-                </article>
+                {c.to ? (
+                  <Link to={c.to} className={cardCls}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <a href={WHATSAPP_ORDER_URL} target="_blank" rel="noreferrer" className={cardCls}>
+                    {inner}
+                  </a>
+                )}
               </Reveal>
             );
           })}
@@ -279,7 +281,7 @@ const goodStuff = [
   "No Added Preservatives",
   "No Palm Oil",
   "No Glucose Syrup",
-  "No Refined Sugar in Base",
+  "No Refined Sugar",
 ];
 
 function GoodStuff() {
@@ -305,99 +307,6 @@ function GoodStuff() {
             </Reveal>
           ))}
         </ul>
-      </div>
-    </section>
-  );
-}
-
-function Flavours() {
-  const { products: flavours } = useLiveProducts();
-  return (
-    <section className="section bg-[color:var(--cream-dark)]/40">
-      <div className="container-prose">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Our Signature Flavours</p>
-          <h2 className="mt-3 font-display text-4xl md:text-5xl">Six ways to fall in love.</h2>
-          <p className="mt-4 text-muted-foreground">
-            Each flavour begins with the same millet-and-jaggery base — then takes a quiet
-            detour into something memorable.
-          </p>
-        </Reveal>
-
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {flavours.map((f, i) => (
-            <Reveal key={f.slug} delay={i * 80}>
-              <article className="group card-warm overflow-hidden">
-                <Link
-                  to="/brownies"
-                  hash={f.slug}
-                  className="block aspect-[4/5] overflow-hidden bg-muted"
-                  aria-label={`View ${f.name} on menu`}
-                >
-                  <img
-                    src={f.image}
-                    alt={f.name}
-                    loading="lazy"
-                    width={1024}
-                    height={1280}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                  />
-                </Link>
-                <div className="p-6">
-                  <h3 className="font-display text-2xl">{f.name}</h3>
-                  <p className="mt-1 text-sm italic text-[color:var(--gold)]">{f.tagline}</p>
-                  <p className="mt-3 text-sm text-muted-foreground">{f.description}</p>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal className="mt-12 text-center">
-          <Link to="/brownies" className="btn-outline">Explore Flavours</Link>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-function BrownieCakes() {
-  return (
-    <section className="section">
-      <div className="container-prose grid items-center gap-12 md:grid-cols-2">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem]">
-            <img
-              src={cakeImg}
-              alt="Premium chocolate brownie celebration cake"
-              loading="lazy"
-              width={1200}
-              height={1500}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        </Reveal>
-        <Reveal delay={150}>
-          <p className="eyebrow">Brownie Cakes</p>
-          <h2 className="mt-3 font-display text-4xl md:text-5xl">
-            For every celebration.
-          </h2>
-          <p className="mt-5 text-muted-foreground">
-            Birthdays. Anniversaries. Promotions. Baby showers. Father's Day. Mother's Day.
-            Celebrate with a brownie cake that's rich, indulgent and thoughtfully made.
-          </p>
-          <ul className="mt-7 grid grid-cols-2 gap-3 text-sm">
-            {["Custom messages", "Theme requests", "Reference images", "Made to order"].map((p) => (
-              <li key={p} className="flex items-center gap-2">
-                <Heart className="h-4 w-4 text-[color:var(--gold)]" /> {p}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link to="/brownie-cakes" className="btn-primary w-full sm:w-auto">See Cakes</Link>
-            <Link to="/order" className="btn-outline w-full sm:w-auto">Customise Yours</Link>
-          </div>
-        </Reveal>
       </div>
     </section>
   );
