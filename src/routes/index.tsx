@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { GalleryTeaser } from "@/components/GalleryTeaser";
 import {
   Ban,
   Heart,
@@ -41,8 +42,7 @@ function Home() {
       <Hero />
       <OurMenu />
       <GoodStuff />
-      <Flavours />
-      <BrownieCakes />
+      <GalleryTeaser />
       <ComparisonTable />
       <Story />
       <BehindTheScenes />
