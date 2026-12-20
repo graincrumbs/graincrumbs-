@@ -18,31 +18,11 @@ export type GalleryItem = {
   sort_order: number;
 };
 
-// Shown only until the first photo is added from the admin page,
-// so the gallery is never empty on launch day.
-const FALLBACK: GalleryItem[] = [
-  ["cakes", "/assets/grain-crumbs/brownie-cake-feature.png"],
-  ["brownies", "/assets/grain-crumbs/chocolate-walnut.png"],
-  ["brownies", "/assets/grain-crumbs/mixed-berry-jam.png"],
-  ["cakes", "/assets/grain-crumbs/cake-chocolate-walnut.png"],
-  ["brownies", "/assets/grain-crumbs/coconut-bounty.png"],
-  ["gifting", "/assets/grain-crumbs/gifting-hamper.png"],
-  ["cakes", "/assets/grain-crumbs/cake-mixed-berry-jam.png"],
-  ["brownies", "/assets/grain-crumbs/hazelnut-spread.png"],
-  ["gifting", "/assets/grain-crumbs/gifting-premium.png"],
-].map(([category, image_url], i) => ({
-  id: `fallback-${i}`,
-  image_url,
-  category,
-  caption: null,
-  sort_order: i,
-}));
-
 // The gallery table is new, so the generated Supabase types don't know it yet.
 const db = supabase as unknown as { from: (table: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export function useGalleryItems() {
-  const [items, setItems] = useState<GalleryItem[]>(FALLBACK);
+  const [items, setItems] = useState<GalleryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -57,7 +37,7 @@ export function useGalleryItems() {
           .order("created_at", { ascending: false });
         if (!cancelled && !error && data && data.length > 0) setItems(data as GalleryItem[]);
       } catch {
-        /* keep fallback */
+        /* nothing to show */
       } finally {
         if (!cancelled) setLoading(false);
       }
