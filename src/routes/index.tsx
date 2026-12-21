@@ -133,8 +133,9 @@ type MenuCard = {
   name: string;
   points: string[];
   cta: string;
-  to?: "/brownies" | "/brownie-cakes" | "/cookie-tins";
+  to?: "/brownies" | "/brownie-tubs" | "/brownie-cakes" | "/cookie-tins";
   whatsapp?: boolean;
+  comingSoon?: boolean; // shown, but not clickable
 };
 
 // One card per menu. Dark / light cards alternate (the existing card styles).
@@ -150,6 +151,18 @@ const menuCards: MenuCard[] = [
     ],
     cta: "Order New York-Style Brownies",
     to: "/brownies",
+  },
+  {
+    name: "Brownie Tubs",
+    points: [
+      "Grain Crumbs Brownies",
+      "Chocolate Dips (Dark & White)",
+      "Premium Quality Dried Berries & Dry Fruits",
+      "Crispy Chocolate Balls",
+      "Six Handcrafted Flavours",
+    ],
+    cta: "Order Brownie Tubs",
+    to: "/brownie-tubs",
   },
   {
     name: "Cakes & Bentos",
@@ -209,6 +222,12 @@ const menuCards: MenuCard[] = [
     cta: "Enquire on WhatsApp",
     whatsapp: true,
   },
+  {
+    name: "Grain Crumbs Protein Bakes",
+    points: ["Protein Brownies", "Protein Cakes", "Protein Bentos", "Protein Mini Cookies"],
+    cta: "Coming Soon",
+    comingSoon: true,
+  },
 ];
 
 function OurMenu() {
@@ -223,7 +242,9 @@ function OurMenu() {
           {menuCards.map((c, i) => {
             const dark = i % 2 === 0;
             // The whole card is the link, so the button text is just a label.
-            const cardCls = `group relative flex h-full flex-col rounded-2xl border p-7 transition-all hover:-translate-y-1 hover:shadow-lg ${
+            const cardCls = `group relative flex h-full flex-col rounded-2xl border p-7 ${
+              c.comingSoon ? "" : "transition-all hover:-translate-y-1 hover:shadow-lg"
+            } ${
               dark
                 ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]"
                 : "border-border bg-card"
@@ -249,15 +270,29 @@ function OurMenu() {
                   ))}
                 </ul>
                 <div className="mt-auto pt-7">
-                  <span className={ctaCls}>
-                    {c.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </span>
+                  {c.comingSoon ? (
+                    <span
+                      className={`inline-block rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] ${
+                        dark
+                          ? "border-[color:var(--gold)]/50 text-[color:var(--gold-soft)]"
+                          : "border-[color:var(--chocolate)]/40 text-[color:var(--chocolate)]"
+                      }`}
+                    >
+                      {c.cta}
+                    </span>
+                  ) : (
+                    <span className={ctaCls}>
+                      {c.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  )}
                 </div>
               </>
             );
             return (
               <Reveal key={c.name} delay={i * 80}>
-                {c.to ? (
+                {c.comingSoon ? (
+                  <div className={cardCls}>{inner}</div>
+                ) : c.to ? (
                   <Link to={c.to} className={cardCls}>
                     {inner}
                   </Link>
@@ -282,6 +317,13 @@ const goodStuff = [
   "No Palm Oil",
   "No Glucose Syrup",
   "No Refined Sugar",
+  "No Buttercream",
+  "No Non-Dairy Whipping Cream",
+  "No Icing Sugar",
+  "No Fondant",
+  "No Sugar Paste",
+  "No Gelatin",
+  "No Yeast",
 ];
 
 function GoodStuff() {
@@ -295,9 +337,13 @@ function GoodStuff() {
           <div className="mx-auto mt-5 h-px w-16 bg-[color:var(--gold)]" aria-hidden />
         </Reveal>
 
-        <ul className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-3 md:gap-4">
           {goodStuff.map((g, i) => (
-            <Reveal key={g} delay={i * 70}>
+            <Reveal
+              key={g}
+              delay={i * 70}
+              className="w-[calc(50%-0.375rem)] md:w-[calc(33.333%-0.667rem)]"
+            >
               <li className="flex h-full items-center gap-3 rounded-2xl border border-[color:var(--gold)]/30 bg-white/5 px-4 py-4 md:px-5 md:py-5">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[color:var(--gold)] text-[color:var(--chocolate-dark)]">
                   <Ban className="h-4 w-4" />
