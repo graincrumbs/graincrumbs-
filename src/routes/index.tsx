@@ -236,61 +236,96 @@ function OurMenu() {
     <section id="our-menus" className="section scroll-mt-24 pt-0 md:pt-0">
       <div className="container-prose">
         <Reveal className="text-center">
-          <h2 className="font-display text-4xl md:text-5xl">Explore Our Menu</h2>
+          <h2 className="font-display text-4xl md:text-5xl">
+            Explore Our Menu
+          </h2>
         </Reveal>
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {menuCards.map((c, i) => {
             const dark = i % 2 === 0;
-            const ctaCls = `inline-flex items-center gap-2 text-sm font-medium tracking-wide ${
-              dark
-                ? "text-[color:var(--gold-soft)] hover:text-[color:var(--gold)]"
-                : "text-[color:var(--chocolate)] hover:text-[color:var(--chocolate-dark)]"
-            }`;
+
+            const cardContent = (
+              <article
+                className={`relative flex h-full flex-col rounded-2xl border p-7 transition-all duration-300 ${
+                  dark
+                    ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]"
+                    : "border-border bg-card"
+                } ${
+                  !c.comingSoon
+                    ? "hover:-translate-y-1 hover:shadow-[var(--shadow-warm)] hover:border-[color:var(--gold)]/60"
+                    : ""
+                }`}
+              >
+                <h3 className={`font-display text-2xl ${dark ? "text-[color:var(--cream)]" : ""}`}>
+                  {c.name}
+                </h3>
+
+                <ul className="mt-5 space-y-2.5 text-sm">
+                  {c.points.map((p) => (
+                    <li key={p} className="flex items-start gap-2">
+                      <span
+                        className={`mt-2 inline-block h-1 w-3 shrink-0 ${
+                          dark
+                            ? "bg-[color:var(--gold)]"
+                            : "bg-[color:var(--chocolate)]"
+                        }`}
+                      />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-auto pt-7">
+                  {c.comingSoon ? (
+                    <span
+                      className={`inline-flex rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] ${
+                        dark
+                          ? "border-[color:var(--gold)]/50 text-[color:var(--gold-soft)]"
+                          : "border-border text-muted-foreground"
+                      }`}
+                    >
+                      Coming soon
+                    </span>
+                  ) : (
+                    <span
+                      className={`inline-flex items-center gap-2 text-sm font-medium tracking-wide ${
+                        dark
+                          ? "text-[color:var(--gold-soft)]"
+                          : "text-[color:var(--chocolate)]"
+                      }`}
+                    >
+                      {c.cta}
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+
             return (
               <Reveal key={c.name} delay={i * 80}>
-                <article
-                  className={`relative flex h-full flex-col rounded-2xl border p-7 transition-all ${
-                    dark
-                      ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]"
-                      : "border-border bg-card"
-                  }`}
-                >
-                  <h3 className={`font-display text-2xl ${dark ? "text-[color:var(--cream)]" : ""}`}>{c.name}</h3>
-                  <ul className="mt-5 space-y-2.5 text-sm">
-                    {c.points.map((p) => (
-                      <li key={p} className="flex items-start gap-2">
-                        <span
-                          className={`mt-2 inline-block h-1 w-3 shrink-0 ${
-                            dark ? "bg-[color:var(--gold)]" : "bg-[color:var(--chocolate)]"
-                          }`}
-                        />
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto pt-7">
-                    {c.comingSoon ? (
-                      <span
-                        className={`inline-flex rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] ${
-                          dark
-                            ? "border-[color:var(--gold)]/50 text-[color:var(--gold-soft)]"
-                            : "border-border text-muted-foreground"
-                        }`}
-                      >
-                        Coming soon
-                      </span>
-                    ) : c.to ? (
-                      <Link to={c.to} className={ctaCls}>
-                        {c.cta} <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    ) : (
-                      <a href={WHATSAPP_ORDER_URL} target="_blank" rel="noreferrer" className={ctaCls}>
-                        {c.cta} <ArrowRight className="h-4 w-4" />
-                      </a>
-                    )}
-                  </div>
-                </article>
+                {c.to ? (
+                  <Link
+                    to={c.to}
+                    className="group block h-full rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--gold)]"
+                    aria-label={`Explore ${c.name}`}
+                  >
+                    {cardContent}
+                  </Link>
+                ) : c.whatsapp ? (
+                  <a
+                    href={WHATSAPP_ORDER_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group block h-full rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--gold)]"
+                    aria-label={`Enquire about ${c.name} on WhatsApp`}
+                  >
+                    {cardContent}
+                  </a>
+                ) : (
+                  cardContent
+                )}
               </Reveal>
             );
           })}
@@ -315,7 +350,6 @@ const goodStuff = [
   "No Gelatin",
   "No Yeast",
 ];
-
 
 function GoodStuff() {
   return (
