@@ -1,16 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { GalleryTeaser } from "@/components/GalleryTeaser";
 import {
   Ban,
+  Heart,
   ArrowRight,
   Quote,
   Youtube,
 } from "lucide-react";
 import founderImg from "@/assets/founder.jpg";
-const giftingImg = "/assets/grain-crumbs/gifting-premium.png";
 
 const hero = "/assets/grain-crumbs/hero-premium.png";
+const cakeImg = "/assets/grain-crumbs/brownie-cake-feature.png";
 import { Reveal } from "@/components/Reveal";
+import { FaqSection } from "@/components/FaqSection";
+import { useLiveProducts } from "@/lib/use-products";
 import { WHATSAPP_ORDER_URL, WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
 import { useGoogleReviews } from "@/lib/use-google-reviews";
 
@@ -39,13 +41,13 @@ function Home() {
       <Hero />
       <OurMenu />
       <GoodStuff />
-      <GalleryTeaser />
+      <Flavours />
+      <BrownieCakes />
       <ComparisonTable />
       <Story />
       <BehindTheScenes />
       <Reviews />
-      <Gifting />
-      <FAQ />
+      <FaqSection />
       <CTA />
     </>
   );
@@ -132,10 +134,10 @@ function Hero() {
 type MenuCard = {
   name: string;
   points: string[];
-  cta: string;
+  cta?: string;
   to?: "/brownies" | "/brownie-tubs" | "/brownie-cakes" | "/cookie-tins";
   whatsapp?: boolean;
-  comingSoon?: boolean; // shown, but not clickable
+  comingSoon?: boolean; // shown as a "Coming soon" label, not clickable
 };
 
 // One card per menu. Dark / light cards alternate (the existing card styles).
@@ -225,7 +227,6 @@ const menuCards: MenuCard[] = [
   {
     name: "Grain Crumbs Protein Bakes",
     points: ["Protein Brownies", "Protein Cakes", "Protein Bentos", "Protein Mini Cookies"],
-    cta: "Coming Soon",
     comingSoon: true,
   },
 ];
@@ -241,66 +242,55 @@ function OurMenu() {
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {menuCards.map((c, i) => {
             const dark = i % 2 === 0;
-            // The whole card is the link, so the button text is just a label.
-            const cardCls = `group relative flex h-full flex-col rounded-2xl border p-7 ${
-              c.comingSoon ? "" : "transition-all hover:-translate-y-1 hover:shadow-lg"
-            } ${
-              dark
-                ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]"
-                : "border-border bg-card"
-            }`;
             const ctaCls = `inline-flex items-center gap-2 text-sm font-medium tracking-wide ${
               dark
-                ? "text-[color:var(--gold-soft)] group-hover:text-[color:var(--gold)]"
-                : "text-[color:var(--chocolate)] group-hover:text-[color:var(--chocolate-dark)]"
+                ? "text-[color:var(--gold-soft)] hover:text-[color:var(--gold)]"
+                : "text-[color:var(--chocolate)] hover:text-[color:var(--chocolate-dark)]"
             }`;
-            const inner = (
-              <>
-                <h3 className={`font-display text-2xl ${dark ? "text-[color:var(--cream)]" : ""}`}>{c.name}</h3>
-                <ul className="mt-5 space-y-2.5 text-sm">
-                  {c.points.map((p) => (
-                    <li key={p} className="flex items-start gap-2">
-                      <span
-                        className={`mt-2 inline-block h-1 w-3 shrink-0 ${
-                          dark ? "bg-[color:var(--gold)]" : "bg-[color:var(--chocolate)]"
-                        }`}
-                      />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto pt-7">
-                  {c.comingSoon ? (
-                    <span
-                      className={`inline-block rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] ${
-                        dark
-                          ? "border-[color:var(--gold)]/50 text-[color:var(--gold-soft)]"
-                          : "border-[color:var(--chocolate)]/40 text-[color:var(--chocolate)]"
-                      }`}
-                    >
-                      {c.cta}
-                    </span>
-                  ) : (
-                    <span className={ctaCls}>
-                      {c.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
-                  )}
-                </div>
-              </>
-            );
             return (
               <Reveal key={c.name} delay={i * 80}>
-                {c.comingSoon ? (
-                  <div className={cardCls}>{inner}</div>
-                ) : c.to ? (
-                  <Link to={c.to} className={cardCls}>
-                    {inner}
-                  </Link>
-                ) : (
-                  <a href={WHATSAPP_ORDER_URL} target="_blank" rel="noreferrer" className={cardCls}>
-                    {inner}
-                  </a>
-                )}
+                <article
+                  className={`relative flex h-full flex-col rounded-2xl border p-7 transition-all ${
+                    dark
+                      ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]"
+                      : "border-border bg-card"
+                  }`}
+                >
+                  <h3 className={`font-display text-2xl ${dark ? "text-[color:var(--cream)]" : ""}`}>{c.name}</h3>
+                  <ul className="mt-5 space-y-2.5 text-sm">
+                    {c.points.map((p) => (
+                      <li key={p} className="flex items-start gap-2">
+                        <span
+                          className={`mt-2 inline-block h-1 w-3 shrink-0 ${
+                            dark ? "bg-[color:var(--gold)]" : "bg-[color:var(--chocolate)]"
+                          }`}
+                        />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto pt-7">
+                    {c.comingSoon ? (
+                      <span
+                        className={`inline-flex rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] ${
+                          dark
+                            ? "border-[color:var(--gold)]/50 text-[color:var(--gold-soft)]"
+                            : "border-border text-muted-foreground"
+                        }`}
+                      >
+                        Coming soon
+                      </span>
+                    ) : c.to ? (
+                      <Link to={c.to} className={ctaCls}>
+                        {c.cta} <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    ) : (
+                      <a href={WHATSAPP_ORDER_URL} target="_blank" rel="noreferrer" className={ctaCls}>
+                        {c.cta} <ArrowRight className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                </article>
               </Reveal>
             );
           })}
@@ -316,7 +306,7 @@ const goodStuff = [
   "No Added Preservatives",
   "No Palm Oil",
   "No Glucose Syrup",
-  "No Refined Sugar",
+  "No Refined Sugar in Base",
   "No Buttercream",
   "No Non-Dairy Whipping Cream",
   "No Icing Sugar",
@@ -337,22 +327,111 @@ function GoodStuff() {
           <div className="mx-auto mt-5 h-px w-16 bg-[color:var(--gold)]" aria-hidden />
         </Reveal>
 
-        <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-3 md:gap-4">
+        <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-3">
           {goodStuff.map((g, i) => (
-            <Reveal
-              key={g}
-              delay={i * 70}
-              className="w-[calc(50%-0.375rem)] md:w-[calc(33.333%-0.667rem)]"
-            >
-              <li className="flex h-full items-center gap-3 rounded-2xl border border-[color:var(--gold)]/30 bg-white/5 px-4 py-4 md:px-5 md:py-5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[color:var(--gold)] text-[color:var(--chocolate-dark)]">
-                  <Ban className="h-4 w-4" />
+            <Reveal key={g} delay={(i % 6) * 60}>
+              <li className="flex items-center gap-2.5 rounded-full border border-[color:var(--gold)]/30 bg-white/5 py-2 pl-2 pr-5">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[color:var(--gold)] text-[color:var(--chocolate-dark)]">
+                  <Ban className="h-3.5 w-3.5" />
                 </span>
                 <span className="text-sm font-medium leading-snug md:text-base">{g}</span>
               </li>
             </Reveal>
           ))}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+function Flavours() {
+  const { products: flavours } = useLiveProducts();
+  return (
+    <section className="section bg-[color:var(--cream-dark)]/40">
+      <div className="container-prose">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Our Signature Flavours</p>
+          <h2 className="mt-3 font-display text-4xl md:text-5xl">Six ways to fall in love.</h2>
+          <p className="mt-4 text-muted-foreground">
+            Each flavour begins with the same millet-and-jaggery base — then takes a quiet
+            detour into something memorable.
+          </p>
+        </Reveal>
+
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {flavours.map((f, i) => (
+            <Reveal key={f.slug} delay={i * 80}>
+              <article className="group card-warm overflow-hidden">
+                <Link
+                  to="/brownies"
+                  hash={f.slug}
+                  className="block aspect-[4/5] overflow-hidden bg-muted"
+                  aria-label={`View ${f.name} on menu`}
+                >
+                  <img
+                    src={f.image}
+                    alt={f.name}
+                    loading="lazy"
+                    width={1024}
+                    height={1280}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  />
+                </Link>
+                <div className="p-6">
+                  <h3 className="font-display text-2xl">{f.name}</h3>
+                  <p className="mt-1 text-sm italic text-[color:var(--gold)]">{f.tagline}</p>
+                  <p className="mt-3 text-sm text-muted-foreground">{f.description}</p>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal className="mt-12 text-center">
+          <Link to="/brownies" className="btn-outline">Explore Flavours</Link>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function BrownieCakes() {
+  return (
+    <section className="section">
+      <div className="container-prose grid items-center gap-12 md:grid-cols-2">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2rem]">
+            <img
+              src={cakeImg}
+              alt="Premium chocolate brownie celebration cake"
+              loading="lazy"
+              width={1200}
+              height={1500}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        </Reveal>
+        <Reveal delay={150}>
+          <p className="eyebrow">Brownie Cakes</p>
+          <h2 className="mt-3 font-display text-4xl md:text-5xl">
+            For every celebration.
+          </h2>
+          <p className="mt-5 text-muted-foreground">
+            Birthdays. Anniversaries. Promotions. Baby showers. Father's Day. Mother's Day.
+            Celebrate with a brownie cake that's rich, indulgent and thoughtfully made.
+          </p>
+          <ul className="mt-7 grid grid-cols-2 gap-3 text-sm">
+            {["Custom messages", "Theme requests", "Reference images", "Made to order"].map((p) => (
+              <li key={p} className="flex items-center gap-2">
+                <Heart className="h-4 w-4 text-[color:var(--gold)]" /> {p}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Link to="/brownie-cakes" className="btn-primary w-full sm:w-auto">See Cakes</Link>
+            <Link to="/order" className="btn-outline w-full sm:w-auto">Customise Yours</Link>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -556,91 +635,6 @@ function Reviews() {
             </Reveal>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-function Gifting() {
-  return (
-    <section className="section">
-      <div className="container-prose grid items-center gap-12 md:grid-cols-2">
-        <Reveal>
-          <p className="eyebrow">Gifting</p>
-          <h2 className="mt-3 font-display text-4xl md:text-5xl">
-            Thoughtful gifting,
-            <span className="block italic text-[color:var(--chocolate)]"> made easy.</span>
-          </h2>
-          <p className="mt-5 text-muted-foreground">
-            Curated brownie hampers for the people you care about — and the people you
-            want to impress. Personalised notes, premium packaging, delivered across Pune.
-          </p>
-          <ul className="mt-7 grid grid-cols-2 gap-y-3 text-sm">
-            {["Birthdays", "Office Gifting", "Return Gifts", "Thank You Gifts", "Festive Hampers", "Bulk Orders"].map((p) => (
-              <li key={p} className="flex items-center gap-2">
-                <span className="h-1 w-3 bg-[color:var(--gold)]" /> {p}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link to="/gifting" className="btn-primary w-full sm:w-auto">Explore Hampers</Link>
-            <a href={WHATSAPP_ORDER_URL} target="_blank" rel="noreferrer" className="btn-outline w-full sm:w-auto">Request a Quote</a>
-          </div>
-        </Reveal>
-        <Reveal delay={150}>
-          <div className="relative overflow-hidden rounded-[2rem]">
-            <img
-              src={giftingImg}
-              alt="Premium brownie gift box with gold ribbon"
-              loading="lazy"
-              width={1400}
-              height={1400}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-const faqs = [
-  { q: "Are your brownies eggless?", a: "Yes — all our brownies are eggless, by default. We use plant-based binders and our signature millet base." },
-  { q: "Do you use maida?", a: "Never. We work only with millet flours — ragi, foxtail, oats and ." },
-  { q: "How sweet are they?", a: "Gently sweet. We use jaggery only, so the flavour is rounded and never sugary." },
-  { q: "How long do they stay fresh?", a: "Storage instructions vary by product. Brownie cakes and cream cheese products must be refrigerated. Plain brownies are best within 3 days at room temperature." },
-  { q: "Do you deliver across Pune?", a: "Yes. We deliver across Pune; pickup is also available from our Kharadi kitchen." },
-  { q: "Can brownie cakes be customised?", a: "Absolutely. Share a message, theme or reference image — we'll make it yours." },
-];
-
-function FAQ() {
-  return (
-    <section className="section bg-[color:var(--cream-dark)]/40">
-      <div className="container-prose grid gap-12 md:grid-cols-[1fr_1.6fr]">
-        <Reveal>
-          <p className="eyebrow">Questions</p>
-          <h2 className="mt-3 font-display text-4xl md:text-5xl">Good to know.</h2>
-          <p className="mt-4 text-muted-foreground">
-            Anything else? Message us on{" "}
-            <a href={WHATSAPP_PLAIN_URL} target="_blank" rel="noreferrer" className="underline-link text-foreground">WhatsApp</a> —
-            we usually reply within an hour.
-          </p>
-        </Reveal>
-        <Reveal delay={120}>
-          <ul className="divide-y divide-border/70">
-            {faqs.map((f) => (
-              <li key={f.q}>
-                <details className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6">
-                    <span className="font-display text-lg md:text-xl">{f.q}</span>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border text-lg transition-transform group-open:rotate-45">+</span>
-                  </summary>
-                  <p className="mt-3 text-sm text-muted-foreground md:text-base">{f.a}</p>
-                </details>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
       </div>
     </section>
   );
