@@ -316,25 +316,35 @@ const goodStuff = [
   "No Yeast",
 ];
 
+
 function GoodStuff() {
   return (
     <section className="section bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]">
       <div className="container-prose">
         <Reveal className="text-center">
           <h2 className="font-display text-3xl text-[color:var(--cream)] md:text-5xl">
-            Only the <span className="italic text-[color:var(--gold-soft)]">Good Stuff</span>
+            Only the{" "}
+            <span className="italic text-[color:var(--gold-soft)]">
+              Good Stuff
+            </span>
           </h2>
-          <div className="mx-auto mt-5 h-px w-16 bg-[color:var(--gold)]" aria-hidden />
+          <div
+            className="mx-auto mt-5 h-px w-16 bg-[color:var(--gold)]"
+            aria-hidden
+          />
         </Reveal>
 
-        <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-3">
+        <ul className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
           {goodStuff.map((g, i) => (
-            <Reveal key={g} delay={(i % 6) * 60}>
-              <li className="flex items-center gap-2.5 rounded-full border border-[color:var(--gold)]/30 bg-white/5 py-2 pl-2 pr-5">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[color:var(--gold)] text-[color:var(--chocolate-dark)]">
-                  <Ban className="h-3.5 w-3.5" />
+            <Reveal key={g} delay={(i % 6) * 50}>
+              <li className="flex h-full min-h-[62px] items-center gap-3 rounded-xl border border-[color:var(--gold)]/25 bg-white/[0.04] px-3 py-3 transition-all duration-300 hover:border-[color:var(--gold)]/60 hover:bg-white/[0.08] md:px-4">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[color:var(--gold)]/15 text-[color:var(--gold-soft)]">
+                  <Ban className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-medium leading-snug md:text-base">{g}</span>
+
+                <span className="text-xs font-medium leading-snug text-[color:var(--cream)] md:text-sm">
+                  {g}
+                </span>
               </li>
             </Reveal>
           ))}
