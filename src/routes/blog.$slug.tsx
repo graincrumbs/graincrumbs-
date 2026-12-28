@@ -88,7 +88,7 @@ export const Route = createFileRoute("/blog/$slug")({
 function BlogPostPage() {
   const { post, more } = Route.useLoaderData();
   // If the article opens with a swipe gallery, that gallery IS the top image.
-  const startsWithGallery = /^\s*:::\s*gallery/i.test(post.content);
+  const startsWithGallery = (post.content.match(/^\s*!\[[^\]]*\]\([^)\s]+\)\s*$/gm) ?? []).length > 1;
 
   return (
     <article>
