@@ -21,11 +21,11 @@ Core ingredient story:
 Product catalog:
 3a. Brownies (single-serve, priced per piece)
 
-Chocolate Walnut — ₹129
+Chocolate Walnut — ₹139
 - Couverture chocolate, golden walnuts, ragi, oats, jaggery
 - The signature classic — deeply fudgy.
 
-Cappuccino Walnut — ₹129
+Cappuccino Walnut — ₹149
 - Couverture chocolate, golden walnut, jaggery, ragi, oats
 - Mocha-style, espresso swirl.
 
@@ -33,11 +33,11 @@ Mixed Berry Jam — ₹109
 - Real mixed berries, foxtail, jowar, oats, jaggery, couverture chocolate
 - Slow-cooked berry topping, brightest/tartest flavour.
 
-Coconut Bounty — ₹119
+Coconut Bounty — ₹129
 - Foxtail, oats, jowar, toasted coconut, couverture chocolate
 - Tropical, bounty-bar inspired.
 
-Cream Cheese Filling — ₹149
+Cream Cheese Filling — ₹179
 - D'lecta cream cheese, ragi, oats, jaggery, couverture chocolate
 - Molten cream cheese centre — must be refrigerated.
 
