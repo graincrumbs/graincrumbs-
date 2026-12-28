@@ -12,7 +12,7 @@ import { Reveal } from "@/components/Reveal";
 import { GalleryTeaser } from "@/components/GalleryTeaser";
 import { FaqSection } from "@/components/FaqSection";
 import { WHATSAPP_ORDER_URL, WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
-import { GoogleReviewsWidget } from "@/components/GoogleReviewsWidget";
+import { useGoogleReviews } from "@/lib/use-google-reviews";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -132,7 +132,7 @@ type MenuCard = {
   name: string;
   points: string[];
   cta?: string;
-  to?: "/brownies" | "/brownie-tubs" | "/brownie-cakes" | "/cookie-tins";
+  to?: "/brownies" | "/brownie-tubs" | "/brownie-cakes" | "/cookie-tins" | "/mini-cookies";
   whatsapp?: boolean;
   comingSoon?: boolean; // shown as a "Coming soon" label, not clickable
 };
@@ -543,6 +543,7 @@ const reviews = [
 
 function Reviews() {
   const items = reviews;
+  const { rating, totalReviews, reviews: googleReviews, mapsUrl } = useGoogleReviews();
 
   return (
     <section className="section bg-[color:var(--cream-dark)]/40">
@@ -568,8 +569,30 @@ function Reviews() {
             </Reveal>
           ))}
         </div>
-        <h3 className="mt-16 mb-6 text-center font-display text-3xl">Reviews on Google</h3>
-        <GoogleReviewsWidget />
+        {googleReviews.length > 0 && (
+          <>
+            <div className="mt-16 text-center">
+              <h3 className="font-display text-3xl">Reviews on Google</h3>
+              {rating && (
+                <a href={mapsUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm underline-link">
+                  {rating.toFixed(1)} ★ average · {totalReviews} Google reviews
+                </a>
+              )}
+            </div>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              {googleReviews.map((r, i) => (
+                <figure key={r.author + i} className="card-warm flex h-full flex-col p-7">
+                  <p className="text-[color:var(--gold)]" aria-label={`${r.rating} out of 5 stars`}>{"★".repeat(r.rating)}</p>
+                  <blockquote className="mt-4 text-sm leading-6">{r.text}</blockquote>
+                  <figcaption className="mt-auto flex items-center gap-3 pt-6 text-xs text-muted-foreground">
+                    {r.profilePhoto && <img src={r.profilePhoto} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full" />}
+                    <span>{r.author} · {r.relativeTime} · Google</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );
