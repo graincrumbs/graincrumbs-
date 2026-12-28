@@ -30,16 +30,16 @@ export const COOKIE_TINS: CookieTin[] = [
     prices: { duo: 280, share: 450, gather: 1040 },
   },
   {
-    slug: "nutella",
-    name: "Nutella",
+    slug: "hazelnut-spread",
+    name: "Hazelnut Spread",
     blurb: "A hazelnut swirl you can spoon",
     prices: { duo: 320, share: 540, gather: 1200 },
   },
   {
-    slug: "biscoff",
-    name: "Biscoff",
-    blurb: "Caramelised, spiced, crumbly",
-    prices: { duo: 420, share: 730, gather: 1580 },
+    slug: "chocolate-mocha",
+    name: "Chocolate Mocha",
+    blurb: "Rich cocoa with a coffee kick",
+    prices: { duo: 320, share: 540, gather: 1200 },
   },
 ];
 
@@ -55,7 +55,7 @@ export const TIN_FEATURES = [
 ];
 
 export const TIN_FOOTNOTE =
-  "*Nutella and Biscoff contain refined sugar. Biscoff contains wheat. The cookie base is gluten-free and maida-free.";
+  "*Hazelnut Spread contains refined sugar. The cookie base is gluten-free and maida-free.";
 
 export const TIN_IMAGE = "/assets/grain-crumbs/cookie-tins/cookie-main-new.png";
 
