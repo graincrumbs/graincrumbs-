@@ -12,7 +12,7 @@ import { Reveal } from "@/components/Reveal";
 import { GalleryTeaser } from "@/components/GalleryTeaser";
 import { FaqSection } from "@/components/FaqSection";
 import { WHATSAPP_ORDER_URL, WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
-import { useGoogleReviews } from "@/lib/use-google-reviews";
+import { GoogleReviewsWidget } from "@/components/GoogleReviewsWidget";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -185,7 +185,7 @@ const menuCards: MenuCard[] = [
       "Six Handcrafted Flavours",
     ],
     cta: "Order Mini Cookies",
-    whatsapp: true,
+    to: "/mini-cookies",
   },
   {
     name: "Cookie Tins",
@@ -542,15 +542,7 @@ const reviews = [
 ];
 
 function Reviews() {
-  const { configured, rating, totalReviews, reviews: googleReviews, mapsUrl } = useGoogleReviews();
-
-  // Live 5-star Google reviews once GOOGLE_PLACES_API_KEY is set on the
-  // server; until then, quietly falls back to the original testimonials
-  // below so the section never looks empty or broken.
-  const showGoogle = configured && googleReviews.length > 0;
-  const items = showGoogle
-    ? googleReviews.slice(0, 6).map((r) => ({ text: r.text, who: r.author }))
-    : reviews;
+  const items = reviews;
 
   return (
     <section className="section bg-[color:var(--cream-dark)]/40">
@@ -558,18 +550,8 @@ function Reviews() {
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">From our customers</p>
           <h2 className="mt-3 font-display text-4xl md:text-5xl">
-            {showGoogle ? "5-Star Reviews on Google." : "Notes from the WhatsApp inbox."}
+            Notes from the WhatsApp inbox.
           </h2>
-          {showGoogle && rating && (
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-[color:var(--chocolate)] underline-link"
-            >
-              {rating.toFixed(1)} ★ average · {totalReviews} Google reviews
-            </a>
-          )}
         </Reveal>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {items.map((r, i) => (
@@ -586,6 +568,8 @@ function Reviews() {
             </Reveal>
           ))}
         </div>
+        <h3 className="mt-16 mb-6 text-center font-display text-3xl">Reviews on Google</h3>
+        <GoogleReviewsWidget />
       </div>
     </section>
   );
