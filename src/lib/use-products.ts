@@ -153,7 +153,10 @@ export function useCollectionProducts(collection: ProductCollection, options: Co
     };
   }, [collection, status, variant]);
 
-  return { products, loading };
+  // Brownies are listed from the lowest price to the highest.
+  const sorted = collection === "brownies" ? [...products].sort((a, b) => a.price - b.price) : products;
+
+  return { products: sorted, loading };
 }
 
 /**
