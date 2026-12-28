@@ -18,7 +18,7 @@ export const flavours: Flavour[] = [
       "Mocha-style golden walnut swirled into rich chocolate, finished with crunchy walnut.",
     image: "/assets/grain-crumbs/cappuccino-walnut.png",
     notes: ["Couverture Chocolate", "Golden Walnut", "Jaggery", "Ragi", "Oats"],
-    price: 129,
+    price: 149,
   },
   {
     slug: "chocolate-walnut",
@@ -28,7 +28,7 @@ export const flavours: Flavour[] = [
       "Deeply fudgy with toasted walnuts folded through a couverture chocolate base.",
     image: "/assets/grain-crumbs/chocolate-walnut.png",
     notes: ["Couverture Chocolate", "Golden Walnuts", "Ragi", "Oats", "Jaggery"],
-    price: 129,
+    price: 139,
   },
   {
     slug: "mixed-berry-jam",
@@ -49,7 +49,7 @@ export const flavours: Flavour[] = [
       "Cream cheese ribboned through the centre — a melt of tang against deep chocolate.",
     image: "/assets/grain-crumbs/cream-cheese.png",
     notes: ["D'lecta Cream Cheese", "Ragi", "Oats", "Jaggery", "Couverture Chocolate"],
-    price: 149,
+    price: 179,
   },
   {
     slug: "coconut-bounty",
@@ -59,7 +59,7 @@ export const flavours: Flavour[] = [
       "Toasted coconut layered with chocolate ganache — a tribute to the bounty bar, grown up.",
     image: "/assets/grain-crumbs/coconut-bounty.png",
     notes: ["Foxtail", "Oats", "Jowar", "Toasted Coconut", "Couverture Chocolate"],
-    price: 119,
+    price: 129,
   },
   {
     slug: "hazelnut-spread-filling",
