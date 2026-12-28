@@ -342,7 +342,7 @@ const goodStuff = [
   "No Added Preservatives",
   "No Palm Oil",
   "No Glucose Syrup",
-  "No Refined Sugar in Base",
+  "No Refined Sugar",
   "No Buttercream",
   "No Non-Dairy Whipping Cream",
   "No Icing Sugar",
