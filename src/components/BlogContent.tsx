@@ -24,7 +24,7 @@ function Gallery({ slides }: { slides: Slide[] }) {
     "absolute top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-background/90 text-foreground shadow-md transition hover:bg-background disabled:opacity-0";
 
   return (
-    <div className="relative my-8" role="group" aria-label="Photo gallery">
+    <div className="relative mx-auto my-8 max-w-md" role="group" aria-label="Photo gallery">
       <div
         ref={ref}
         onScroll={(e) => {
@@ -40,7 +40,7 @@ function Gallery({ slides }: { slides: Slide[] }) {
               src={s.src}
               alt={s.alt}
               loading={n === 0 ? "eager" : "lazy"}
-              className="h-auto max-h-[75vh] w-full object-contain"
+              className="aspect-[4/5] w-full object-contain"
             />
           </div>
         ))}
@@ -124,8 +124,26 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   });
 }
 
-export function BlogContent({ content }: { content: string }) {
+/** With two or more photos, gather them into one swipe carousel after the 2nd paragraph. */
+function placeCarousel(content: string): string {
+  const isImage = (l: string) => /^!\[[^\]]*\]\([^)\s]+\)$/.test(l.trim());
   const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const images = lines.filter(isImage);
+  if (images.length < 2) return content;
+  const blocks = lines
+    .filter((l) => !isImage(l) && !/^:::(\s*gallery)?$/i.test(l.trim()))
+    .join("\n")
+    .split(/\n\s*\n/)
+    .filter((b) => b.trim());
+  let paragraphs = 0;
+  let at = blocks.findIndex((b) => !/^\s*(#|>|[-*] |\d+[.)] |---)/.test(b) && ++paragraphs === 2);
+  at = at < 0 ? blocks.length : at + 1;
+  blocks.splice(at, 0, [":::gallery", ...images, ":::"].join("\n"));
+  return blocks.join("\n\n");
+}
+
+export function BlogContent({ content }: { content: string }) {
+  const lines = placeCarousel(content).split("\n");
   const blocks: ReactNode[] = [];
   let para: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
