@@ -12,7 +12,7 @@ export const Route = createFileRoute("/cookie-tins")({
       {
         name: "description",
         content:
-          "Spoon-ready cookie tins baked in small batches with pure butter and real couverture chocolate. Choose Duo, Share or Gather. OG Choco Chip, Double Choco Chip, Nutella and Biscoff.",
+          "Spoon-ready cookie tins baked in small batches with pure butter and real couverture chocolate. Choose Duo, Share or Gather. OG Choco Chip, Double Choco Chip, Hazelnut Spread and Chocolate Mocha.",
       },
       { property: "og:title", content: "Viral Cookie Tins — Grain Crumbs" },
       {
