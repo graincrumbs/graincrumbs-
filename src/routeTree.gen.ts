@@ -12,9 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SignatureAssortedBoxRouteImport } from './routes/signature-assorted-box'
 import { Route as OrderRouteImport } from './routes/order'
+import { Route as MiniCookiesRouteImport } from './routes/mini-cookies'
 import { Route as GrainCrumbsProRouteImport } from './routes/grain-crumbs-pro'
 import { Route as GrainCrumbsLiteRouteImport } from './routes/grain-crumbs-lite'
 import { Route as GiftingRouteImport } from './routes/gifting'
+import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as DiwaliHampersRouteImport } from './routes/diwali-hampers'
 import { Route as CookieTinsRouteImport } from './routes/cookie-tins'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -24,18 +26,22 @@ import { Route as BrownieTubsRouteImport } from './routes/brownie-tubs'
 import { Route as BrownieCakesRouteImport } from './routes/brownie-cakes'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminProRouteImport } from './routes/admin.pro'
 import { Route as AdminPagesRouteImport } from './routes/admin.pages'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminLiteRouteImport } from './routes/admin.lite'
+import { Route as AdminGalleryRouteImport } from './routes/admin.gallery'
 import { Route as AdminForgotPasswordRouteImport } from './routes/admin.forgot-password'
 import { Route as AdminCookieTinsRouteImport } from './routes/admin.cookie-tins'
 import { Route as AdminChangePasswordRouteImport } from './routes/admin.change-password'
 import { Route as AdminCakeFlavoursRouteImport } from './routes/admin.cake-flavours'
 import { Route as AdminBrownieTubsRouteImport } from './routes/admin.brownie-tubs'
+import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -53,6 +59,11 @@ const OrderRoute = OrderRouteImport.update({
   path: '/order',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MiniCookiesRoute = MiniCookiesRouteImport.update({
+  id: '/mini-cookies',
+  path: '/mini-cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GrainCrumbsProRoute = GrainCrumbsProRouteImport.update({
   id: '/grain-crumbs-pro',
   path: '/grain-crumbs-pro',
@@ -66,6 +77,11 @@ const GrainCrumbsLiteRoute = GrainCrumbsLiteRouteImport.update({
 const GiftingRoute = GiftingRouteImport.update({
   id: '/gifting',
   path: '/gifting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiwaliHampersRoute = DiwaliHampersRouteImport.update({
@@ -113,9 +129,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
@@ -148,6 +174,11 @@ const AdminLiteRoute = AdminLiteRouteImport.update({
   path: '/admin/lite',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminGalleryRoute = AdminGalleryRouteImport.update({
+  id: '/admin/gallery',
+  path: '/admin/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminForgotPasswordRoute = AdminForgotPasswordRouteImport.update({
   id: '/admin/forgot-password',
   path: '/admin/forgot-password',
@@ -173,6 +204,11 @@ const AdminBrownieTubsRoute = AdminBrownieTubsRouteImport.update({
   path: '/admin/brownie-tubs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminBlogRoute = AdminBlogRouteImport.update({
+  id: '/admin/blog',
+  path: '/admin/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   id: '/admin/analytics',
   path: '/admin/analytics',
@@ -189,25 +225,31 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/cookie-tins': typeof CookieTinsRoute
   '/diwali-hampers': typeof DiwaliHampersRoute
+  '/gallery': typeof GalleryRoute
   '/gifting': typeof GiftingRoute
   '/grain-crumbs-lite': typeof GrainCrumbsLiteRoute
   '/grain-crumbs-pro': typeof GrainCrumbsProRoute
+  '/mini-cookies': typeof MiniCookiesRoute
   '/order': typeof OrderRoute
   '/signature-assorted-box': typeof SignatureAssortedBoxRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/brownie-tubs': typeof AdminBrownieTubsRoute
   '/admin/cake-flavours': typeof AdminCakeFlavoursRoute
   '/admin/change-password': typeof AdminChangePasswordRoute
   '/admin/cookie-tins': typeof AdminCookieTinsRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
+  '/admin/gallery': typeof AdminGalleryRoute
   '/admin/lite': typeof AdminLiteRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pages': typeof AdminPagesRoute
   '/admin/pro': typeof AdminProRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -219,25 +261,31 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/cookie-tins': typeof CookieTinsRoute
   '/diwali-hampers': typeof DiwaliHampersRoute
+  '/gallery': typeof GalleryRoute
   '/gifting': typeof GiftingRoute
   '/grain-crumbs-lite': typeof GrainCrumbsLiteRoute
   '/grain-crumbs-pro': typeof GrainCrumbsProRoute
+  '/mini-cookies': typeof MiniCookiesRoute
   '/order': typeof OrderRoute
   '/signature-assorted-box': typeof SignatureAssortedBoxRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/brownie-tubs': typeof AdminBrownieTubsRoute
   '/admin/cake-flavours': typeof AdminCakeFlavoursRoute
   '/admin/change-password': typeof AdminChangePasswordRoute
   '/admin/cookie-tins': typeof AdminCookieTinsRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
+  '/admin/gallery': typeof AdminGalleryRoute
   '/admin/lite': typeof AdminLiteRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pages': typeof AdminPagesRoute
   '/admin/pro': typeof AdminProRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/blog': typeof BlogIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -250,25 +298,31 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/cookie-tins': typeof CookieTinsRoute
   '/diwali-hampers': typeof DiwaliHampersRoute
+  '/gallery': typeof GalleryRoute
   '/gifting': typeof GiftingRoute
   '/grain-crumbs-lite': typeof GrainCrumbsLiteRoute
   '/grain-crumbs-pro': typeof GrainCrumbsProRoute
+  '/mini-cookies': typeof MiniCookiesRoute
   '/order': typeof OrderRoute
   '/signature-assorted-box': typeof SignatureAssortedBoxRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/brownie-tubs': typeof AdminBrownieTubsRoute
   '/admin/cake-flavours': typeof AdminCakeFlavoursRoute
   '/admin/change-password': typeof AdminChangePasswordRoute
   '/admin/cookie-tins': typeof AdminCookieTinsRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
+  '/admin/gallery': typeof AdminGalleryRoute
   '/admin/lite': typeof AdminLiteRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pages': typeof AdminPagesRoute
   '/admin/pro': typeof AdminProRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -282,25 +336,31 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookie-tins'
     | '/diwali-hampers'
+    | '/gallery'
     | '/gifting'
     | '/grain-crumbs-lite'
     | '/grain-crumbs-pro'
+    | '/mini-cookies'
     | '/order'
     | '/signature-assorted-box'
     | '/sitemap.xml'
     | '/admin/analytics'
+    | '/admin/blog'
     | '/admin/brownie-tubs'
     | '/admin/cake-flavours'
     | '/admin/change-password'
     | '/admin/cookie-tins'
     | '/admin/forgot-password'
+    | '/admin/gallery'
     | '/admin/lite'
     | '/admin/login'
     | '/admin/pages'
     | '/admin/pro'
     | '/admin/products'
     | '/admin/reset-password'
+    | '/blog/$slug'
     | '/admin/'
+    | '/blog/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -312,25 +372,31 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookie-tins'
     | '/diwali-hampers'
+    | '/gallery'
     | '/gifting'
     | '/grain-crumbs-lite'
     | '/grain-crumbs-pro'
+    | '/mini-cookies'
     | '/order'
     | '/signature-assorted-box'
     | '/sitemap.xml'
     | '/admin/analytics'
+    | '/admin/blog'
     | '/admin/brownie-tubs'
     | '/admin/cake-flavours'
     | '/admin/change-password'
     | '/admin/cookie-tins'
     | '/admin/forgot-password'
+    | '/admin/gallery'
     | '/admin/lite'
     | '/admin/login'
     | '/admin/pages'
     | '/admin/pro'
     | '/admin/products'
     | '/admin/reset-password'
+    | '/blog/$slug'
     | '/admin'
+    | '/blog'
   id:
     | '__root__'
     | '/'
@@ -342,25 +408,31 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookie-tins'
     | '/diwali-hampers'
+    | '/gallery'
     | '/gifting'
     | '/grain-crumbs-lite'
     | '/grain-crumbs-pro'
+    | '/mini-cookies'
     | '/order'
     | '/signature-assorted-box'
     | '/sitemap.xml'
     | '/admin/analytics'
+    | '/admin/blog'
     | '/admin/brownie-tubs'
     | '/admin/cake-flavours'
     | '/admin/change-password'
     | '/admin/cookie-tins'
     | '/admin/forgot-password'
+    | '/admin/gallery'
     | '/admin/lite'
     | '/admin/login'
     | '/admin/pages'
     | '/admin/pro'
     | '/admin/products'
     | '/admin/reset-password'
+    | '/blog/$slug'
     | '/admin/'
+    | '/blog/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -373,25 +445,31 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CookieTinsRoute: typeof CookieTinsRoute
   DiwaliHampersRoute: typeof DiwaliHampersRoute
+  GalleryRoute: typeof GalleryRoute
   GiftingRoute: typeof GiftingRoute
   GrainCrumbsLiteRoute: typeof GrainCrumbsLiteRoute
   GrainCrumbsProRoute: typeof GrainCrumbsProRoute
+  MiniCookiesRoute: typeof MiniCookiesRoute
   OrderRoute: typeof OrderRoute
   SignatureAssortedBoxRoute: typeof SignatureAssortedBoxRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminBlogRoute: typeof AdminBlogRoute
   AdminBrownieTubsRoute: typeof AdminBrownieTubsRoute
   AdminCakeFlavoursRoute: typeof AdminCakeFlavoursRoute
   AdminChangePasswordRoute: typeof AdminChangePasswordRoute
   AdminCookieTinsRoute: typeof AdminCookieTinsRoute
   AdminForgotPasswordRoute: typeof AdminForgotPasswordRoute
+  AdminGalleryRoute: typeof AdminGalleryRoute
   AdminLiteRoute: typeof AdminLiteRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminPagesRoute: typeof AdminPagesRoute
   AdminProRoute: typeof AdminProRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  BlogIndexRoute: typeof BlogIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -417,6 +495,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mini-cookies': {
+      id: '/mini-cookies'
+      path: '/mini-cookies'
+      fullPath: '/mini-cookies'
+      preLoaderRoute: typeof MiniCookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/grain-crumbs-pro': {
       id: '/grain-crumbs-pro'
       path: '/grain-crumbs-pro'
@@ -436,6 +521,13 @@ declare module '@tanstack/react-router' {
       path: '/gifting'
       fullPath: '/gifting'
       preLoaderRoute: typeof GiftingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/diwali-hampers': {
@@ -501,11 +593,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/reset-password': {
@@ -550,6 +656,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLiteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/gallery': {
+      id: '/admin/gallery'
+      path: '/admin/gallery'
+      fullPath: '/admin/gallery'
+      preLoaderRoute: typeof AdminGalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/forgot-password': {
       id: '/admin/forgot-password'
       path: '/admin/forgot-password'
@@ -585,6 +698,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBrownieTubsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/blog': {
+      id: '/admin/blog'
+      path: '/admin/blog'
+      fullPath: '/admin/blog'
+      preLoaderRoute: typeof AdminBlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/analytics': {
       id: '/admin/analytics'
       path: '/admin/analytics'
@@ -605,25 +725,31 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CookieTinsRoute: CookieTinsRoute,
   DiwaliHampersRoute: DiwaliHampersRoute,
+  GalleryRoute: GalleryRoute,
   GiftingRoute: GiftingRoute,
   GrainCrumbsLiteRoute: GrainCrumbsLiteRoute,
   GrainCrumbsProRoute: GrainCrumbsProRoute,
+  MiniCookiesRoute: MiniCookiesRoute,
   OrderRoute: OrderRoute,
   SignatureAssortedBoxRoute: SignatureAssortedBoxRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminBlogRoute: AdminBlogRoute,
   AdminBrownieTubsRoute: AdminBrownieTubsRoute,
   AdminCakeFlavoursRoute: AdminCakeFlavoursRoute,
   AdminChangePasswordRoute: AdminChangePasswordRoute,
   AdminCookieTinsRoute: AdminCookieTinsRoute,
   AdminForgotPasswordRoute: AdminForgotPasswordRoute,
+  AdminGalleryRoute: AdminGalleryRoute,
   AdminLiteRoute: AdminLiteRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminPagesRoute: AdminPagesRoute,
   AdminProRoute: AdminProRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
+  BlogSlugRoute: BlogSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
+  BlogIndexRoute: BlogIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
