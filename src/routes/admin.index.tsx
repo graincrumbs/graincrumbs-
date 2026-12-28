@@ -192,7 +192,11 @@ function AdminDashboard() {
             <PushNotificationToggle />
             <Link to="/admin/analytics" className="btn-outline">Analytics</Link>
             <Link to="/admin/products" className="btn-outline">Brownies</Link>
+            <Link to="/admin/brownie-tubs" className="btn-outline">Brownie Tubs</Link>
             <Link to="/admin/cake-flavours" className="btn-outline">Cakes</Link>
+            <Link to="/admin/cookie-tins" className="btn-outline">Cookie Tins</Link>
+            <Link to="/admin/lite" className="btn-outline">Lite</Link>
+            <Link to="/admin/pro" className="btn-outline">Pro</Link>
             <Link to="/admin/blog" className="btn-outline">Blog</Link>
             <Link to="/admin/pages" className="btn-outline">Pages</Link>
             <Link to="/admin/gallery" className="btn-outline">Gallery</Link>
