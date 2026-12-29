@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Phone, ShoppingBag, Sparkles } from "lucide-react";
+import { useMenuItems } from "@/lib/use-menu-items";
 import { useCart } from "@/lib/cart-context";
 import giftBoxImg from "@/assets/assorted-box.jpg";
 
@@ -113,11 +114,14 @@ function SignatureAssortedBoxPage() {
   const { addItem, itemCount } = useCart();
   const navigate = useNavigate();
   const [selected, setSelected] = useState(0);
-  const box = BOXES[selected];
+  const saved = useMenuItems()["assorted-box"];
+  const boxes = BOXES.map((b, i) => ({ ...b, price: (i === 0 ? saved?.price : saved?.price2) ?? b.price }));
+  const photo = saved?.image_url || PRODUCT_IMAGE;
+  const box = boxes[selected];
 
   const handleAddToCart = () => {
     const name = `Signature Assorted Box (${box.pieces} Piece)`;
-    addItem({ slug: box.slug, name, price: box.price, image: PRODUCT_IMAGE });
+    addItem({ slug: box.slug, name, price: box.price, image: photo });
     toast.success(`${name} added to cart`, {
       action: { label: "View cart", onClick: () => navigate({ to: "/cart" }) },
     });
@@ -173,12 +177,12 @@ function SignatureAssortedBoxPage() {
           </div>
 
           <div className="mt-8 overflow-hidden rounded-3xl border border-[color:var(--gold)]/50 bg-card text-center">
-            <img src={PRODUCT_IMAGE} alt="Grain Crumbs Signature Assorted Box" width={740} height={435} className="w-full" />
+            <img src={photo} alt="Grain Crumbs Signature Assorted Box" width={740} height={435} className="w-full" />
             <div className="p-5">
               <h2 className="font-display text-3xl">Signature Assorted Box</h2>
               <p className="mt-1 text-sm text-muted-foreground">Handcrafted, decorative brownies for celebrations and gifting.</p>
               <div className="mt-5 grid grid-cols-2 gap-3">
-                {BOXES.map((b, i) => (
+                {boxes.map((b, i) => (
                   <button
                     key={b.pieces}
                     type="button"
