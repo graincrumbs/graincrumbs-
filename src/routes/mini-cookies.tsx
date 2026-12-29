@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useMenuItems } from "@/lib/use-menu-items";
 import { useCart } from "@/lib/cart-context";
 
 export const Route = createFileRoute("/mini-cookies")({
@@ -45,6 +46,17 @@ const FAQS = [
 
 function MiniCookiesPage() {
   const { addItem } = useCart();
+  const menu = useMenuItems();
+  // Values saved in admin win over the ones written above.
+  const cookies = COOKIES.map((c) => {
+    const m = menu[c.slug];
+    return { ...c, prices: m ? [m.price, m.price2 ?? c.prices[1]] : c.prices, image: m?.image_url || img(c.slug) };
+  });
+  const assorted = {
+    ...ASSORTED,
+    price: menu["cookie-assorted"]?.price ?? ASSORTED.price,
+    image: menu["cookie-assorted"]?.image_url || ASSORTED.image,
+  };
   // Selected pack size per flavour (0 = 100 g, 1 = 200 g).
   const [picked, setPicked] = useState<Record<string, number>>({});
 
@@ -73,11 +85,11 @@ function MiniCookiesPage() {
         <p className="eyebrow mt-14 text-center">Menu &amp; pricing</p>
         <h2 className="mt-3 text-center font-display text-4xl md:text-5xl">Explore Our Flavours</h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {COOKIES.map((c) => {
+          {cookies.map((c) => {
             const index = picked[c.slug] ?? 0;
             return (
               <article key={c.slug} className="flex flex-col rounded-3xl border border-border bg-card p-3">
-                <img src={img(c.slug)} alt={`${c.name} mini cookies`} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                <img src={c.image} alt={`${c.name} mini cookies`} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
                 <h3 className="mt-4 font-display text-4xl">{c.name}</h3>
                 <p className="mt-3 flex-1 text-muted-foreground">{c.text}</p>
                 <div className="mt-4 grid grid-cols-2 gap-2">
@@ -100,7 +112,7 @@ function MiniCookiesPage() {
                   className="btn-primary mt-3 w-full justify-center"
                   onClick={() => {
                     const { size } = SIZES[index];
-                    addItem({ slug: `mini-cookie-${c.slug}-${size}`, name: `${c.name} Mini Cookies (${size})`, price: c.prices[index], image: img(c.slug) });
+                    addItem({ slug: `mini-cookie-${c.slug}-${size}`, name: `${c.name} Mini Cookies (${size})`, price: c.prices[index], image: c.image });
                     toast.success(`${c.name} (${size}) added to cart`);
                   }}
                 >
@@ -112,17 +124,17 @@ function MiniCookiesPage() {
         </div>
 
         <article className="mx-auto mt-12 max-w-xl rounded-3xl border border-border bg-card p-3 text-center">
-          <img src={img("tasting-collection")} alt="Assorted mini cookies on a plate" loading="lazy" className="w-full rounded-2xl" />
+          <img src={assorted.image} alt="Assorted mini cookies on a plate" loading="lazy" className="w-full rounded-2xl" />
           <h3 className="mt-4 font-display text-4xl">Assorted Pack</h3>
           <p className="mt-3 px-2 text-muted-foreground">
-            Can’t choose one flavour? Try all six Graincrumbs mini-cookie flavours in one 200g Assorted Pack — gluten-free, millet-based, jaggery-sweetened and intentionally less sweet — ₹{ASSORTED.price}.
+            Can’t choose one flavour? Try all six Graincrumbs mini-cookie flavours in one 200g Assorted Pack — gluten-free, millet-based, jaggery-sweetened and intentionally less sweet — ₹{assorted.price}.
           </p>
-          <p className="mt-4 font-display text-2xl text-[color:var(--chocolate)]">₹{ASSORTED.price}</p>
+          <p className="mt-4 font-display text-2xl text-[color:var(--chocolate)]">₹{assorted.price}</p>
           <button
             type="button"
             className="btn-primary mt-3 w-full justify-center"
             onClick={() => {
-              addItem(ASSORTED);
+              addItem(assorted);
               toast.success("Assorted Pack added to cart");
             }}
           >
