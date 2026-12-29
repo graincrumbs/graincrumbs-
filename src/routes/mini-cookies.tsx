@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
@@ -51,15 +51,17 @@ function MiniCookiesPage() {
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
             All the joy of reaching for another cookie, in smaller bites. Choose your own portion and savour every little crunch.
           </p>
-          <ul className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-3 text-left text-sm font-medium">
+          <ul className="mx-auto mt-6 grid w-fit grid-cols-1 gap-3 text-left text-sm font-medium sm:grid-cols-2 sm:gap-x-10">
             {["100% Gluten-Free", "Jaggery Sweetened", "Intentionally Less Sweet", "Made with Pure Butter"].map((p) => (
-              <li key={p}><span className="mr-2 text-[color:var(--gold)]">✓</span>{p}</li>
+              <li key={p} className="flex items-center gap-3">
+                <span aria-hidden="true" className="text-[color:var(--gold)]">✓</span>
+                {p}
+              </li>
             ))}
           </ul>
-          {/* <Link to="/cart" className="btn-outline mt-6">View cart</Link> */}
         </div>
 
-        <h2 className="mt-14 text-center font-display text-3xl">Explore Our Flavours</h2>
+        <h2 className="mt-10 text-center font-display text-3xl">Explore Our Flavours</h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {COOKIES.map((c) => {
             const index = picked[c.slug] ?? 0;
