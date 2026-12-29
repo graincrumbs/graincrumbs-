@@ -23,8 +23,8 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-md">
-      <div className="container-prose flex min-h-20 flex-wrap items-center justify-between gap-x-3 md:min-h-24 md:gap-x-4 lg:pt-3">
-        <Link to="/" className="flex min-w-0 items-center gap-3 md:gap-4" aria-label="Grain Crumbs home">
+      <div className="container-prose flex !max-w-[90rem] h-20 items-center justify-between gap-3 md:h-24 md:gap-4">
+        <Link to="/" className="flex min-w-0 items-center gap-3 xl:shrink-0" aria-label="Grain Crumbs home">
           <img
             src={logo}
             alt="Grain Crumbs"
@@ -32,22 +32,22 @@ export function SiteHeader() {
             height={64}
             className="h-14 w-14 shrink-0 rounded-full object-contain md:h-16 md:w-16"
           />
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 flex-col xl:w-44">
             <span className="truncate font-display text-lg leading-none tracking-wide md:text-xl">
               Grain Crumbs
             </span>
-            <span className="mt-1 block font-['Cormorant_Garamond'] text-[8px] font-medium tracking-[0.18em] text-muted-foreground sm:text-[11px] sm:tracking-[0.28em]">
+            <span className="mt-1 block font-['Cormorant_Garamond'] text-[8px] font-medium tracking-[0.18em] text-muted-foreground sm:text-[11px] sm:tracking-[0.28em] xl:text-[9px] xl:tracking-[0.18em]">
   REDEFINING SWEET INDULGENCE WITH MILLETS
 </span>
           </div>
         </Link>
 
-        <nav aria-label="Main" className="order-last hidden w-full flex-wrap items-center justify-center gap-x-7 gap-y-2 border-t border-border/60 py-3 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-3 whitespace-nowrap xl:flex 2xl:gap-5">
           {nav.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="underline-link text-sm font-medium tracking-wide text-foreground/80 hover:text-foreground"
+              className="underline-link text-[13px] font-medium text-foreground/80 2xl:text-sm hover:text-foreground"
               activeProps={{ className: "text-foreground" }}
             >
               {item.label}
@@ -58,7 +58,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 md:gap-3">
           <a
             href="tel:+918208257574"
-            className="hidden items-center gap-2 text-sm text-muted-foreground hover:text-foreground md:inline-flex"
+            className="hidden items-center gap-2 text-sm text-muted-foreground hover:text-foreground md:inline-flex xl:max-[1699px]:hidden whitespace-nowrap"
           >
             <Phone className="h-4 w-4" />
             +91 82082 57574
@@ -77,7 +77,7 @@ export function SiteHeader() {
           </Link>
           <Link
             to="/order"
-            className="btn-gold hidden sm:inline-flex"
+            className="btn-gold hidden whitespace-nowrap sm:inline-flex"
           >
             Order Now
           </Link>
@@ -86,7 +86,7 @@ export function SiteHeader() {
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={open}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border lg:hidden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border xl:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -94,7 +94,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-border/60 bg-background lg:hidden">
+        <div className="border-t border-border/60 bg-background xl:hidden">
           <nav className="container-prose flex flex-col gap-1 py-4">
             {nav.map((item) => (
               <Link
