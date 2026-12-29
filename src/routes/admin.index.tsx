@@ -191,6 +191,7 @@ function AdminDashboard() {
           <div className="flex flex-wrap gap-3">
             <PushNotificationToggle />
             <Link to="/admin/analytics" className="btn-outline">Analytics</Link>
+            <Link to="/admin/menu" className="btn-outline">Mini Cookies &amp; Boxes</Link>
             <Link to="/admin/products" className="btn-outline">Brownies</Link>
             <Link to="/admin/brownie-tubs" className="btn-outline">Brownie Tubs</Link>
             <Link to="/admin/cake-flavours" className="btn-outline">Cakes</Link>
