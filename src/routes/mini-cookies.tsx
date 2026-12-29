@@ -56,7 +56,7 @@ function MiniCookiesPage() {
               <li key={p}><span className="mr-2 text-[color:var(--gold)]">✓</span>{p}</li>
             ))}
           </ul>
-          <Link to="/cart" className="btn-outline mt-6">View cart</Link>
+          {/* <Link to="/cart" className="btn-outline mt-6">View cart</Link> */}
         </div>
 
         <h2 className="mt-14 text-center font-display text-3xl">Explore Our Flavours</h2>
