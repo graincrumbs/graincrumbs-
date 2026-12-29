@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
 import { useCart } from "@/lib/cart-context";
 
 export const Route = createFileRoute("/mini-cookies")({
@@ -26,6 +25,13 @@ const COOKIES = [
   { slug: "hazelnut", name: "Hazelnut", text: "Rich, nutty and beautifully indulgent.", prices: [210, 359] },
 ];
 
+const ASSORTED = {
+  slug: "mini-cookie-assorted-200g",
+  name: "Assorted Mini Cookies Pack (200g)",
+  price: 349,
+  image: img("tasting-collection"),
+};
+
 const SIZES = [
   { size: "100g", label: "100 g", count: "Approx. 11–14 cookies" },
   { size: "200g", label: "200 g", count: "Approx. 22–28 cookies" },
@@ -33,7 +39,7 @@ const SIZES = [
 
 const FAQS = [
   ["How many cookies are in a pack?", "Approximately 11–14 in a 100 g pack and 22–28 in a 200 g pack."],
-  ["Can I mix and match flavours?", "Message us on WhatsApp for an assorted tasting pack, subject to availability."],
+  ["Can I mix and match flavours?", "Our 200 g Assorted Pack has all six flavours. For any other combination, message us on WhatsApp."],
   ["How should I store my cookies?", "Keep them in an airtight container in a cool, dry place, away from moisture and direct sunlight."],
 ];
 
@@ -46,8 +52,11 @@ function MiniCookiesPage() {
     <section className="section">
       <div className="container-prose">
         <div className="text-center">
-          <h1 className="font-display text-4xl md:text-5xl">Mini Cookies</h1>
-          <p className="mt-2 font-display text-2xl italic">Small Bites. Big Flavours.</p>
+          <p className="eyebrow">Mini Cookies</p>
+          <h1 className="mt-5 font-display text-5xl leading-[1.05] md:text-6xl">
+            Small Bites.
+            <span className="block italic text-[color:var(--chocolate)]">Big Flavours.</span>
+          </h1>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
             All the joy of reaching for another cookie, in smaller bites. Choose your own portion and savour every little crunch.
           </p>
@@ -61,15 +70,16 @@ function MiniCookiesPage() {
           </ul>
         </div>
 
-        <h2 className="mt-10 text-center font-display text-3xl">Explore Our Flavours</h2>
+        <p className="eyebrow mt-14 text-center">Menu &amp; pricing</p>
+        <h2 className="mt-3 text-center font-display text-4xl md:text-5xl">Explore Our Flavours</h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {COOKIES.map((c) => {
             const index = picked[c.slug] ?? 0;
             return (
               <article key={c.slug} className="flex flex-col rounded-3xl border border-border bg-card p-3">
                 <img src={img(c.slug)} alt={`${c.name} mini cookies`} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
-                <h3 className="mt-4 font-display text-2xl">{c.name}</h3>
-                <p className="mt-1 flex-1 text-sm text-muted-foreground">{c.text}</p>
+                <h3 className="mt-4 font-display text-4xl">{c.name}</h3>
+                <p className="mt-3 flex-1 text-muted-foreground">{c.text}</p>
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   {SIZES.map((s, i) => (
                     <button
@@ -80,7 +90,7 @@ function MiniCookiesPage() {
                       className={`rounded-xl border p-3 text-left ${index === i ? "border-[color:var(--chocolate-dark)] ring-1 ring-[color:var(--chocolate-dark)]" : "border-border"}`}
                     >
                       <span className="block text-sm font-semibold">{s.label}</span>
-                      <span className="block text-xl font-bold">₹{c.prices[i]}</span>
+                      <span className="block font-display text-2xl text-[color:var(--chocolate)]">₹{c.prices[i]}</span>
                       <span className="block text-xs text-muted-foreground">{s.count}</span>
                     </button>
                   ))}
@@ -101,15 +111,26 @@ function MiniCookiesPage() {
           })}
         </div>
 
-        <div className="mt-12 rounded-3xl bg-[color:var(--chocolate-dark)] p-8 text-[color:var(--cream)]">
-          <h2 className="font-display text-3xl text-[color:var(--cream)]">The Tasting Collection</h2>
-          <p className="mt-2 text-sm">Discover your favourites, one little bite at a time.</p>
-          <a href={WHATSAPP_PLAIN_URL} target="_blank" rel="noreferrer" className="mt-5 inline-flex rounded-full bg-[color:var(--cream)] px-5 py-2 text-sm font-semibold text-[color:var(--chocolate-dark)]">
-            Explore Assorted Cookies →
-          </a>
-        </div>
+        <article className="mx-auto mt-12 max-w-xl rounded-3xl border border-border bg-card p-3 text-center">
+          <img src={img("tasting-collection")} alt="Assorted mini cookies on a plate" loading="lazy" className="w-full rounded-2xl" />
+          <h3 className="mt-4 font-display text-4xl">Assorted Pack</h3>
+          <p className="mt-3 px-2 text-muted-foreground">
+            Can’t choose one flavour? Try all six Graincrumbs mini-cookie flavours in one 200g Assorted Pack — gluten-free, millet-based, jaggery-sweetened and intentionally less sweet — ₹{ASSORTED.price}.
+          </p>
+          <p className="mt-4 font-display text-2xl text-[color:var(--chocolate)]">₹{ASSORTED.price}</p>
+          <button
+            type="button"
+            className="btn-primary mt-3 w-full justify-center"
+            onClick={() => {
+              addItem(ASSORTED);
+              toast.success("Assorted Pack added to cart");
+            }}
+          >
+            Add to cart
+          </button>
+        </article>
 
-        <h2 className="mt-12 font-display text-3xl">Good to know.</h2>
+        <h2 className="mt-14 font-display text-4xl md:text-5xl">Good to know.</h2>
         {FAQS.map(([q, a]) => (
           <details key={q} className="mt-3 rounded-xl border border-border bg-card px-4 py-3">
             <summary className="cursor-pointer font-medium">{q}</summary>
