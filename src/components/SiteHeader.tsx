@@ -7,8 +7,10 @@ const logo = "/assets/grain-crumbs/logo-premium.png";
 const nav = [
   { to: "/", label: "Home" },
   { to: "/brownies", label: "Brownies" },
+  { to: "/signature-assorted-box", label: "Assorted Brownies" },
   { to: "/brownie-tubs", label: "Brownie Tubs" },
   { to: "/brownie-cakes", label: "Brownie Cakes" },
+  { to: "/mini-cookies", label: "Mini Cookies" },
   { to: "/gifting", label: "Gifting" },
   { to: "/about", label: "About" },
   { to: "/blog", label: "Blog" },
@@ -21,7 +23,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-md">
-      <div className="container-prose flex h-20 items-center justify-between gap-3 md:h-24 md:gap-4">
+      <div className="container-prose flex min-h-20 flex-wrap items-center justify-between gap-x-3 md:min-h-24 md:gap-x-4 lg:pt-3">
         <Link to="/" className="flex min-w-0 items-center gap-3 md:gap-4" aria-label="Grain Crumbs home">
           <img
             src={logo}
@@ -40,7 +42,7 @@ export function SiteHeader() {
           </div>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Main" className="order-last hidden w-full flex-wrap items-center justify-center gap-x-7 gap-y-2 border-t border-border/60 py-3 lg:flex">
           {nav.map((item) => (
             <Link
               key={item.to}
