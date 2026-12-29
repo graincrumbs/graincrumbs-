@@ -1,3 +1,4 @@
+import { AdminShell } from "@/components/admin/AdminShell";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -123,6 +124,21 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isMinimalChrome = MINIMAL_CHROME_ROUTES.includes(pathname);
+  // Signed-in admin pages get their own sidebar instead of the shop header and footer.
+  const isAdmin = /^\/admin(\/(?!login|forgot-password|reset-password)|\/?$)/.test(pathname);
+
+  if (isAdmin) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <CartProvider>
+          <AdminShell>
+            <Outlet />
+          </AdminShell>
+          <Toaster position="top-center" richColors />
+        </CartProvider>
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
