@@ -48,32 +48,43 @@ function TastingBox({ flavours }: { flavours: Product[] }) {
   };
 
   return (
-    <div id="tasting-box" className="mx-auto mt-10 max-w-3xl scroll-mt-24 rounded-[2rem] border border-[color:var(--gold)]/60 bg-card p-5 text-center md:p-8">
-      <p className="rounded-2xl bg-[#26351a] px-5 py-4 font-display text-xl leading-relaxed text-[#f3e2a9] md:text-2xl">
-        Can’t choose one? Try any 4 distinct brownie flavours — no repeats — in one Tasting Box —{" "}
-        <strong className="text-3xl text-[#e8b84b]">₹{TASTING_PRICE}</strong> instead of up to <s>₹{TASTING_WAS}</s>.
-      </p>
-      <div className="mt-5 grid gap-2 sm:grid-cols-2">
-        {flavours.map((f) => {
-          const on = picked.includes(f.slug);
-          return (
-            <label key={f.slug} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-3 text-left text-sm">
-              <input
-                type="checkbox"
-                checked={on}
+    <Reveal className="mt-20">
+      <div id="tasting-box" className="mx-auto max-w-3xl scroll-mt-24 rounded-[2rem] bg-card px-5 py-10 text-center ring-1 ring-[color:var(--gold)]/25 shadow-[0_24px_60px_-28px_rgba(60,30,10,0.38)] md:px-12">
+        <p className="eyebrow">Tasting Box</p>
+        <p className="mx-auto mt-4 max-w-xl font-display text-2xl leading-snug md:text-3xl">
+          Can’t choose one? Try any 4 distinct brownie flavours — no repeats — in one Tasting Box —{" "}
+          <span className="text-[color:var(--chocolate)]">₹{TASTING_PRICE}</span> instead of up to{" "}
+          <s className="text-muted-foreground">₹{TASTING_WAS}</s>.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          {flavours.map((f) => {
+            const on = picked.includes(f.slug);
+            return (
+              <button
+                key={f.slug}
+                type="button"
+                aria-pressed={on}
                 disabled={!on && picked.length >= TASTING_SIZE}
-                onChange={() => toggle(f.slug)}
-                className="h-4 w-4 accent-[color:var(--chocolate-dark)]"
-              />
-              {f.name}
-            </label>
-          );
-        })}
+                onClick={() => toggle(f.slug)}
+                className={`rounded-full border px-4 py-2 text-sm transition disabled:opacity-40 ${
+                  on
+                    ? "border-[color:var(--chocolate-dark)] bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]"
+                    : "border-[color:var(--gold)]/40 hover:border-[color:var(--gold)]"
+                }`}
+              >
+                {f.name.replace(/( Filling)? Brownie$/, "")}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-5 text-sm italic text-muted-foreground" aria-live="polite">
+          {chosen.length} of {TASTING_SIZE} flavours chosen
+        </p>
+        <button type="button" onClick={add} disabled={!ready} className="btn-primary mt-4 w-full justify-center disabled:opacity-50 sm:w-auto">
+          Add Tasting Box to cart
+        </button>
       </div>
-      <button type="button" onClick={add} disabled={!ready} className="btn-primary mt-5 w-full justify-center disabled:opacity-50">
-        {ready ? "Add Tasting Box to cart" : `Choose ${TASTING_SIZE - chosen.length} more`}
-      </button>
-    </div>
+    </Reveal>
   );
 }
 
@@ -162,8 +173,6 @@ function BrowniesPage() {
             <h2 className="mt-3 font-display text-4xl md:text-5xl">The signature six.</h2>
             <p className="mt-4 text-muted-foreground">All brownies are baked fresh to order in Pune. Minimum order quantities apply to filled flavours.</p>
           </Reveal>
-
-          <TastingBox flavours={flavours} />
 
           <div className="mt-14 grid gap-10">
             {flavours.map((f, i) => {
@@ -279,6 +288,8 @@ function BrowniesPage() {
               );
             })}
           </div>
+
+          <TastingBox flavours={flavours} />
         </div>
       </section>
     </>
