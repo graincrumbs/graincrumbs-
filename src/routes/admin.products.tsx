@@ -417,18 +417,6 @@ function AdminProducts() {
             <h1 className="mt-3 font-display text-4xl md:text-5xl">Products</h1>
             <p className="mt-2 text-sm text-muted-foreground">{filtered.length} of {products.length} items</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/admin" className="btn-outline">Orders</Link>
-            <Link to="/admin/analytics" className="btn-outline">Analytics</Link>
-            <Link to="/admin/cake-flavours" className="btn-outline">Cakes</Link>
-            <Link to="/admin/pages" className="btn-outline">Pages</Link>
-            <Link to="/admin/change-password" className="btn-outline">
-              <KeyRound className="h-4 w-4" /> Change Password
-            </Link>
-            <button onClick={signOut} className="btn-outline">
-              <LogOut className="h-4 w-4" /> Sign out
-            </button>
-          </div>
         </div>
 
         {error && (
