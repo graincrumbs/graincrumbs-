@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { toast } from "sonner";
+import { WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
 import { useCart } from "@/lib/cart-context";
 
 export const Route = createFileRoute("/mini-cookies")({
@@ -12,51 +14,106 @@ export const Route = createFileRoute("/mini-cookies")({
   component: MiniCookiesPage,
 });
 
+const img = (file: string) => `/assets/mini-cookies/${file}.jpg`;
+
+// Edit names, descriptions and prices (100 g, 200 g) here.
 const COOKIES = [
-  { slug: "ginger-cinnamon", name: "Ginger Cinnamon", sizes: [["100g", 169], ["200g", 299]] },
-  { slug: "chocolate-vanilla", name: "Chocolate Vanilla", sizes: [["100g", 169], ["200g", 309]] },
-  { slug: "belgian-chocolate", name: "Belgian Chocolate", sizes: [["100g", 199], ["200g", 329]] },
-  { slug: "tiramisu", name: "Tiramisu", sizes: [["100g", 199], ["200g", 329]] },
-  { slug: "dubai-pista-kunafa", name: "Dubai-Style Pista Kunafa", sizes: [["100g", 219], ["200g", 369]] },
-  { slug: "hazelnut", name: "Hazelnut", sizes: [["100g", 229], ["200g", 369]] },
-] as const;
+  { slug: "ginger-cinnamon", name: "Ginger Cinnamon", text: "Warm ginger, aromatic cinnamon and a comforting crunch.", prices: [159, 289] },
+  { slug: "chocolate-vanilla", name: "Chocolate Vanilla Marble", text: "Classic vanilla meets rich chocolate.", prices: [159, 299] },
+  { slug: "tiramisu", name: "Tiramisu", text: "Coffee-inspired with delicate cocoa notes.", prices: [189, 319] },
+  { slug: "belgian-chocolate", name: "Belgian Chocolate", text: "Deep, rich chocolate flavour in every crunchy bite.", prices: [189, 309] },
+  { slug: "dubai-pista-kunafa", name: "Pistachio Kunafa", text: "Nutty pistachio richness with a delicate crunch.", prices: [199, 359] },
+  { slug: "hazelnut", name: "Hazelnut", text: "Rich, nutty and beautifully indulgent.", prices: [210, 359] },
+];
+
+const SIZES = [
+  { size: "100g", label: "100 g", count: "Approx. 11–14 cookies" },
+  { size: "200g", label: "200 g", count: "Approx. 22–28 cookies" },
+];
+
+const FAQS = [
+  ["How many cookies are in a pack?", "Approximately 11–14 in a 100 g pack and 22–28 in a 200 g pack."],
+  ["Can I mix and match flavours?", "Message us on WhatsApp for an assorted tasting pack, subject to availability."],
+  ["How should I store my cookies?", "Keep them in an airtight container in a cool, dry place, away from moisture and direct sunlight."],
+];
 
 function MiniCookiesPage() {
   const { addItem } = useCart();
+  // Selected pack size per flavour (0 = 100 g, 1 = 200 g).
+  const [picked, setPicked] = useState<Record<string, number>>({});
+
   return (
     <section className="section">
       <div className="container-prose">
         <div className="text-center">
-          <p className="eyebrow">Gluten-free · Less sweet · Pure butter</p>
-          <h1 className="mt-3 font-display text-4xl md:text-5xl">Millet Mini Cookies</h1>
-          <p className="mt-4 text-muted-foreground">No maida, no refined sugar, no palm oil, no preservatives.</p>
+          <h1 className="font-display text-4xl md:text-5xl">Mini Cookies</h1>
+          <p className="mt-2 font-display text-2xl italic">Small Bites. Big Flavours.</p>
+          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+            All the joy of reaching for another cookie, in smaller bites. Choose your own portion and savour every little crunch.
+          </p>
+          <ul className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-3 text-left text-sm font-medium">
+            {["100% Gluten-Free", "Jaggery Sweetened", "Intentionally Less Sweet", "Made with Pure Butter"].map((p) => (
+              <li key={p}><span className="mr-2 text-[color:var(--gold)]">✓</span>{p}</li>
+            ))}
+          </ul>
           <Link to="/cart" className="btn-outline mt-6">View cart</Link>
         </div>
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {COOKIES.map((c) => (
-            <article key={c.slug} className="overflow-hidden rounded-[2rem] border border-border bg-card text-center">
-              <img src={`/assets/mini-cookies/${c.slug}.jpg`} alt={`${c.name} mini cookie`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-              <div className="p-5">
-                <h2 className="font-display text-2xl">{c.name}</h2>
-                <div className="mt-4 flex justify-center gap-2">
-                  {c.sizes.map(([size, price]) => (
+
+        <h2 className="mt-14 text-center font-display text-3xl">Explore Our Flavours</h2>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {COOKIES.map((c) => {
+            const index = picked[c.slug] ?? 0;
+            return (
+              <article key={c.slug} className="flex flex-col rounded-3xl border border-border bg-card p-3">
+                <img src={img(c.slug)} alt={`${c.name} mini cookies`} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                <h3 className="mt-4 font-display text-2xl">{c.name}</h3>
+                <p className="mt-1 flex-1 text-sm text-muted-foreground">{c.text}</p>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {SIZES.map((s, i) => (
                     <button
-                      key={size}
+                      key={s.size}
                       type="button"
-                      className="btn-outline"
-                      onClick={() => {
-                        addItem({ slug: `mini-cookie-${c.slug}-${size}`, name: `${c.name} Mini Cookies (${size})`, price, image: `/assets/mini-cookies/${c.slug}.jpg` });
-                        toast.success(`${c.name} (${size}) added to cart`);
-                      }}
+                      aria-pressed={index === i}
+                      onClick={() => setPicked((p) => ({ ...p, [c.slug]: i }))}
+                      className={`rounded-xl border p-3 text-left ${index === i ? "border-[color:var(--chocolate-dark)] ring-1 ring-[color:var(--chocolate-dark)]" : "border-border"}`}
                     >
-                      + {size} ₹{price}
+                      <span className="block text-sm font-semibold">{s.label}</span>
+                      <span className="block text-xl font-bold">₹{c.prices[i]}</span>
+                      <span className="block text-xs text-muted-foreground">{s.count}</span>
                     </button>
                   ))}
                 </div>
-              </div>
-            </article>
-          ))}
+                <button
+                  type="button"
+                  className="btn-primary mt-3 w-full justify-center"
+                  onClick={() => {
+                    const { size } = SIZES[index];
+                    addItem({ slug: `mini-cookie-${c.slug}-${size}`, name: `${c.name} Mini Cookies (${size})`, price: c.prices[index], image: img(c.slug) });
+                    toast.success(`${c.name} (${size}) added to cart`);
+                  }}
+                >
+                  Add to cart
+                </button>
+              </article>
+            );
+          })}
         </div>
+
+        <div className="mt-12 rounded-3xl bg-[color:var(--chocolate-dark)] p-8 text-[color:var(--cream)]">
+          <h2 className="font-display text-3xl text-[color:var(--cream)]">The Tasting Collection</h2>
+          <p className="mt-2 text-sm">Discover your favourites, one little bite at a time.</p>
+          <a href={WHATSAPP_PLAIN_URL} target="_blank" rel="noreferrer" className="mt-5 inline-flex rounded-full bg-[color:var(--cream)] px-5 py-2 text-sm font-semibold text-[color:var(--chocolate-dark)]">
+            Explore Assorted Cookies →
+          </a>
+        </div>
+
+        <h2 className="mt-12 font-display text-3xl">Good to know.</h2>
+        {FAQS.map(([q, a]) => (
+          <details key={q} className="mt-3 rounded-xl border border-border bg-card px-4 py-3">
+            <summary className="cursor-pointer font-medium">{q}</summary>
+            <p className="mt-2 text-sm text-muted-foreground">{a}</p>
+          </details>
+        ))}
       </div>
     </section>
   );
