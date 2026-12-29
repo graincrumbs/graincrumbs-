@@ -224,14 +224,6 @@ function AdminAnalytics() {
             <h1 className="mt-3 font-display text-4xl md:text-5xl">Analytics</h1>
             <p className="mt-2 text-sm text-muted-foreground">{orders.length} total enquiries</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/admin" className="btn-outline">Orders</Link>
-            <Link to="/admin/products" className="btn-outline">Brownies</Link>
-            <Link to="/admin/cake-flavours" className="btn-outline">Cakes</Link>
-            <Link to="/admin/pages" className="btn-outline">Pages</Link>
-            <Link to="/admin/change-password" className="btn-outline"><KeyRound className="h-4 w-4" /> Password</Link>
-            <button onClick={signOut} className="btn-outline"><LogOut className="h-4 w-4" /> Sign out</button>
-          </div>
         </div>
 
         {/* Period filter */}
