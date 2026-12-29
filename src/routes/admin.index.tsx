@@ -528,7 +528,7 @@
 // }
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { KeyRound, Loader2, LogOut, MessageCircle, BarChart3, Cake, Cookie, Download, FileText, Gift, Images, LayoutDashboard, Package, PenLine, ShoppingBag } from "lucide-react";
+import { KeyRound, Loader2, LogOut, MessageCircle, BarChart3, Cake, Cookie, Download, FileText, Gift, Images, LayoutDashboard, Menu, Package, PenLine, ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PushNotificationToggle } from "@/components/admin/PushNotificationToggle";
 
@@ -644,6 +644,10 @@ const ADMIN_LINKS = [
   ["/admin/change-password", "Change Password", KeyRound],
 ] as const;
 
+const MENU_PATHS: string[] = [
+  "/admin/products", "/admin/brownie-tubs", "/admin/cake-flavours", "/admin/cookie-tins", "/admin/menu", "/admin/lite", "/admin/pro",
+];
+
 function AdminDashboard() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
@@ -653,6 +657,7 @@ function AdminDashboard() {
   const [active, setActive] = useState<Order | null>(null);
   const [lightbox, setLightbox] = useState(false);
   const [view, setView] = useState<"overview" | "orders">("overview");
+  const [sheet, setSheet] = useState<"menu" | "more" | null>(null);
   const [liveCount, setLiveCount] = useState<number | null>(null);
 
   useEffect(() => {
@@ -752,13 +757,17 @@ function AdminDashboard() {
     `flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm ${
       on ? "bg-[color:var(--chocolate-dark)] text-[color:var(--cream)]" : "hover:bg-[color:var(--cream-dark)]"
     }`;
+  const tabClass = (on: boolean) =>
+    `flex min-w-0 flex-col items-center gap-1 border-t-2 py-2 text-[10px] ${
+      on ? "border-[color:var(--chocolate-dark)] font-semibold" : "border-transparent text-muted-foreground"
+    }`;
   const count = (st: string) => orders.filter((o) => o.status === st).length;
   const panel = "rounded-xl border border-[color:var(--gold)]/30 bg-card p-4 md:p-6";
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-[color:var(--cream)] lg:flex-row">
-      <aside className="flex shrink-0 flex-col border-b border-border bg-background lg:w-64 lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 lg:px-5 lg:py-5">
+      <aside className="flex shrink-0 flex-col bg-background lg:w-64 lg:border-r lg:border-border">
+        <div className="flex items-center justify-between gap-3 px-4 pt-3 lg:border-b lg:border-border lg:px-5 lg:py-5">
           <Link to="/" className="flex items-center gap-3">
             <img src="/assets/grain-crumbs/logo-premium.png" alt="" className="h-11 w-11 rounded-full object-contain" />
             <span>
@@ -766,10 +775,10 @@ function AdminDashboard() {
               <span className="block text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Admin</span>
             </span>
           </Link>
-          <button onClick={signOut} aria-label="Sign out" className="p-2 lg:hidden"><LogOut className="h-5 w-5" /></button>
+          <button onClick={signOut} aria-label="Sign out" className="grid h-10 w-10 place-items-center rounded-full border border-border lg:hidden"><LogOut className="h-5 w-5" /></button>
         </div>
 
-        <nav aria-label="Admin sections" className="flex gap-1 overflow-x-auto p-2 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:p-4">
+        <nav aria-label="Admin sections" className="hidden gap-1 lg:flex lg:flex-1 lg:flex-col lg:overflow-y-auto lg:p-4">
           <button type="button" onClick={() => setView("overview")} className={navClass(view === "overview")}>
             <LayoutDashboard className="h-4 w-4" /> Overview
           </button>
@@ -791,20 +800,20 @@ function AdminDashboard() {
       </aside>
 
       <main className="min-w-0 flex-1 overflow-y-auto">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 md:px-8">
+        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-8 lg:py-4">
           <div>
-            <p className="eyebrow">Dashboard</p>
-            <h1 className="mt-1 font-display text-3xl">{view === "overview" ? "Overview" : "Orders"}</h1>
+            <p className="eyebrow hidden lg:block">Dashboard</p>
+            <h1 className="font-display text-2xl lg:mt-1 lg:text-3xl">{view === "overview" ? "Overview" : "Orders"}</h1>
           </div>
-          <div className="flex flex-wrap items-start gap-2">
-            <PushNotificationToggle />
+          <div className="flex items-start gap-2">
+            <div className="hidden lg:block"><PushNotificationToggle /></div>
             <button type="button" onClick={exportCsv} className="btn-outline">
-              <Download className="h-4 w-4" /> Export orders
+              <Download className="h-4 w-4" /> Export<span className="hidden lg:inline"> orders</span>
             </button>
           </div>
         </header>
 
-        <div className="space-y-6 p-4 pb-24 md:p-8">
+        <div className="space-y-4 p-4 md:space-y-6 md:p-8">
           {view === "overview" ? (
             <>
               <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -986,6 +995,47 @@ function AdminDashboard() {
           )}
         </div>
       </main>
+
+      {/* Phone navigation */}
+      {sheet && (
+        <div className="absolute inset-0 z-40 flex items-end bg-black/40 pb-16 lg:hidden" onClick={() => setSheet(null)}>
+          <div className="max-h-[70vh] w-full overflow-y-auto rounded-t-3xl bg-background p-4" onClick={(e) => e.stopPropagation()}>
+            <p className="eyebrow">{sheet === "menu" ? "Menu & pricing" : "More"}</p>
+            {sheet === "more" && <div className="mt-3"><PushNotificationToggle /></div>}
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {ADMIN_LINKS.filter(([to]) =>
+                sheet === "menu"
+                  ? MENU_PATHS.includes(to)
+                  : !MENU_PATHS.includes(to) && to !== "/admin/gallery" && to !== "/admin/analytics",
+              ).map(([to, label, Icon]) => (
+                <Link key={to} to={to} className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-3 text-center text-xs font-medium leading-tight">
+                  <Icon className="h-5 w-5" /> {label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      <nav aria-label="Admin sections" className="relative z-50 grid shrink-0 grid-cols-6 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <button type="button" onClick={() => { setSheet(null); setView("overview"); }} className={tabClass(!sheet && view === "overview")}>
+          <LayoutDashboard className="h-5 w-5" /> Overview
+        </button>
+        <button type="button" onClick={() => { setSheet(null); setView("orders"); }} className={tabClass(!sheet && view === "orders")}>
+          <ShoppingBag className="h-5 w-5" /> Orders
+        </button>
+        <button type="button" aria-expanded={sheet === "menu"} onClick={() => setSheet(sheet === "menu" ? null : "menu")} className={tabClass(sheet === "menu")}>
+          <Package className="h-5 w-5" /> Products
+        </button>
+        <Link to="/admin/gallery" className={tabClass(false)}>
+          <Images className="h-5 w-5" /> Gallery
+        </Link>
+        <Link to="/admin/analytics" className={tabClass(false)}>
+          <BarChart3 className="h-5 w-5" /> Analytics
+        </Link>
+        <button type="button" aria-expanded={sheet === "more"} onClick={() => setSheet(sheet === "more" ? null : "more")} className={tabClass(sheet === "more")}>
+          <Menu className="h-5 w-5" /> More
+        </button>
+      </nav>
 
       {/* Order Detail Modal */}
       {active && (
