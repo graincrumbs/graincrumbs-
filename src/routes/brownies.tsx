@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useLiveProducts, type Product } from "@/lib/use-products";
 import { Reveal } from "@/components/Reveal";
 import { WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
+import { useMenuItems } from "@/lib/use-menu-items";
 import { useCart } from "@/lib/cart-context";
 import { toast } from "sonner";
 
@@ -28,6 +29,9 @@ function TastingBox({ flavours }: { flavours: Product[] }) {
   const { addItem } = useCart();
   const navigate = useNavigate();
   const [picked, setPicked] = useState<string[]>([]);
+  const saved = useMenuItems()["tasting-box"];
+  const price = saved?.price ?? TASTING_PRICE;
+  const was = saved?.price2 ?? TASTING_WAS;
   const chosen = flavours.filter((f) => picked.includes(f.slug));
   const ready = chosen.length === TASTING_SIZE;
 
@@ -38,7 +42,7 @@ function TastingBox({ flavours }: { flavours: Product[] }) {
     addItem({
       slug: `tasting-box-${chosen.map((f) => f.slug).sort().join("-")}`,
       name: `Tasting Box: ${chosen.map((f) => f.name).join(", ")}`,
-      price: TASTING_PRICE,
+      price,
       image: chosen[0].image,
     });
     setPicked([]);
@@ -53,8 +57,8 @@ function TastingBox({ flavours }: { flavours: Product[] }) {
         <p className="eyebrow">Tasting Box</p>
         <p className="mx-auto mt-4 max-w-xl font-display text-2xl leading-snug md:text-3xl">
           Can’t choose one? Try any 4 distinct brownie flavours — no repeats — in one Tasting Box —{" "}
-          <span className="text-[color:var(--chocolate)]">₹{TASTING_PRICE}</span> instead of up to{" "}
-          <s className="text-muted-foreground">₹{TASTING_WAS}</s>.
+          <span className="text-[color:var(--chocolate)]">₹{price}</span> instead of up to{" "}
+          <s className="text-muted-foreground">₹{was}</s>.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {flavours.map((f) => {
