@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Check, Phone, ShieldCheck, ShoppingBag, Sparkles } from "lucide-react";
+import { ArrowLeft, Phone, ShoppingBag, Sparkles } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
-import giftBoxImg from "@/assets/signature-assorted-box.png";
+import giftBoxImg from "@/assets/assorted-box.jpg";
 
 const logo = "/assets/grain-crumbs/logo-premium.png";
 
@@ -11,7 +11,16 @@ const logo = "/assets/grain-crumbs/logo-premium.png";
 // EDIT THESE LINES ONLY when you need to change price /
 // Zomato link / product photo for this page.
 // ─────────────────────────────────────────────────────────────
-const PRODUCT_PRICE = 749;
+const PRODUCT_PRICE = 749; // Box of 6 (also used for link previews)
+const BOXES = [
+  { pieces: 4, price: 449, slug: "signature-assorted-box-4" },
+  { pieces: 6, price: PRODUCT_PRICE, slug: "signature-assorted-box" },
+];
+const FAQS = [
+  ["What is included in the assorted box?", "4 or 6 assorted New York-style brownies, each finished with hand-piped couverture chocolate ganache."],
+  ["Can I request a specific piping theme?", "Yes. Message us on WhatsApp with your theme or occasion."],
+  ["How early should I place my order?", "Please message us on WhatsApp with your date and we will confirm availability."],
+];
 const ZOMATO_URL: string | null = "https://www.zomato.com/pune/grain-crumbs-kharadi";
 const PRODUCT_IMAGE = giftBoxImg;
 
@@ -41,18 +50,18 @@ function ZomatoLogo({ className }: { className?: string }) {
 export const Route = createFileRoute("/signature-assorted-box")({
   head: () => ({
     meta: [
-      { title: "Signature Assorted Box — 6 Piece — Grain Crumbs" },
+      { title: "Signature Assorted Box — Box of 4 or 6 — Grain Crumbs" },
       {
         name: "description",
         content:
-          "Grain Crumbs Signature Assorted Box — 6 handcrafted millet brownie pieces, beautifully gift-wrapped. ₹749/-. Order directly on WhatsApp or Zomato.",
+          "Grain Crumbs Signature Assorted Box — Box of 4 (₹449) or 6 (₹749), beautifully gift-wrapped. Order directly on WhatsApp or Zomato.",
       },
       // ── Open Graph (required for Instagram/Facebook "Add products") ──
       { property: "og:type", content: "product" },
       { property: "og:title", content: "Signature Assorted Box — Grain Crumbs" },
       {
         property: "og:description",
-        content: "6 handcrafted millet brownie pieces in a signature gift box. ₹749/-.",
+        content: "Assorted brownies in a signature gift box. ₹449 for 4, ₹749 for 6.",
       },
       { property: "og:image", content: PRODUCT_IMAGE_ABSOLUTE },
       { property: "og:image:secure_url", content: PRODUCT_IMAGE_ABSOLUTE },
@@ -66,7 +75,7 @@ export const Route = createFileRoute("/signature-assorted-box")({
       { name: "twitter:title", content: "Signature Assorted Box — Grain Crumbs" },
       {
         name: "twitter:description",
-        content: "6 handcrafted millet brownie pieces in a signature gift box. ₹749/-.",
+        content: "Assorted brownies in a signature gift box. ₹449 for 4, ₹749 for 6.",
       },
       { name: "twitter:image", content: PRODUCT_IMAGE_ABSOLUTE },
     ],
@@ -82,7 +91,7 @@ export const Route = createFileRoute("/signature-assorted-box")({
           name: "Signature Assorted Box",
           image: [PRODUCT_IMAGE_ABSOLUTE],
           description:
-            "Grain Crumbs Signature Assorted Box — 6 handcrafted millet brownie pieces, beautifully gift-wrapped.",
+            "Grain Crumbs Signature Assorted Box — Assorted brownies in a box of 4 or 6, beautifully gift-wrapped.",
           brand: { "@type": "Brand", name: "Grain Crumbs" },
           sku: "signature-assorted-box",
           offers: {
@@ -100,32 +109,22 @@ export const Route = createFileRoute("/signature-assorted-box")({
   component: SignatureAssortedBoxPage,
 });
 
-const SLUG = "signature-assorted-box";
-const NAME = "Signature Assorted Box (6 Piece)";
-
-const highlights = [
-  "6 handcrafted millet brownie pieces",
-  "Assorted signature flavours in every box",
-  "Gift-ready packaging with ribbon",
-  "No maida, no refined sugar",
-];
-
 function SignatureAssortedBoxPage() {
   const { addItem, itemCount } = useCart();
   const navigate = useNavigate();
-  const [qty, setQty] = useState(1);
+  const [selected, setSelected] = useState(0);
+  const box = BOXES[selected];
 
   const handleAddToCart = () => {
-    for (let i = 0; i < qty; i++) {
-      addItem({ slug: SLUG, name: NAME, price: PRODUCT_PRICE, image: PRODUCT_IMAGE });
-    }
-    toast.success(`${NAME} added to cart`, {
+    const name = `Signature Assorted Box (${box.pieces} Piece)`;
+    addItem({ slug: box.slug, name, price: box.price, image: PRODUCT_IMAGE });
+    toast.success(`${name} added to cart`, {
       action: { label: "View cart", onClick: () => navigate({ to: "/cart" }) },
     });
   };
 
-  const whatsappMessage = encodeURIComponent(
-    `Hi Grain Crumbs! I'd like to order the Signature Assorted Box (6 piece) — Qty: ${qty}. Estimated Total: ₹${PRODUCT_PRICE * qty}`,
+  const enquiry = encodeURIComponent(
+    "Hi Grain Crumbs! I'd like customised ganache piping on a Signature Assorted Box.",
   );
 
   return (
@@ -163,86 +162,60 @@ function SignatureAssortedBoxPage() {
 
     <section className="section">
       <div className="container-prose">
-        <div className="mx-auto grid max-w-4xl items-start gap-10 md:grid-cols-2">
-          {/* PRODUCT IMAGE */}
-          <div className="relative overflow-hidden rounded-[2rem] ring-1 ring-[color:var(--gold)]/25 shadow-[0_24px_60px_-28px_rgba(60,30,10,0.42)]">
-            <img
-              src={PRODUCT_IMAGE}
-              alt="Grain Crumbs Signature Assorted Box — 6 piece"
-              width={1024}
-              height={1024}
-              className="aspect-square h-full w-full object-cover"
-            />
+        <div className="mx-auto max-w-xl">
+          <div className="text-center">
+            <h1 className="font-display text-4xl md:text-5xl">Signature Assorted Brownies</h1>
+            <p className="mt-2 font-display text-xl italic">Little works of chocolate art.</p>
+            <p className="mt-3 text-muted-foreground">
+              An assortment of New York-style brownies, individually finished with hand-piped couverture chocolate ganache.
+            </p>
+            <p className="mt-3 text-sm font-medium">Gluten-Free · Jaggery-Sweetened · Eggless</p>
           </div>
 
-          {/* PRODUCT DETAILS */}
-          <div>
-            <p className="divider-gold eyebrow">Grain Crumbs</p>
-            <h1 className="mt-4 font-display text-4xl leading-[1.05] md:text-5xl">
-              Signature Assorted Box
-            </h1>
-            <p className="mt-2 text-sm uppercase tracking-[0.16em] text-muted-foreground">
-              6 pieces per box
-            </p>
-            <p className="mt-5 font-display text-3xl text-[color:var(--chocolate)]">
-              ₹{PRODUCT_PRICE}/-
-            </p>
-
-            <ul className="mt-6 space-y-2.5">
-              {highlights.map((h) => (
-                <li key={h} className="flex items-start gap-2.5 text-sm text-muted-foreground">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
-                  {h}
-                </li>
-              ))}
-            </ul>
-
-            {/* QUANTITY */}
-            <div className="mt-7 flex items-center gap-4">
-              <span className="text-sm font-medium">Quantity</span>
-              <div className="flex items-center rounded-full border border-border">
-                <button
-                  type="button"
-                  aria-label="Decrease quantity"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="h-9 w-9 text-lg leading-none hover:text-[color:var(--chocolate)]"
-                >
-                  −
-                </button>
-                <span className="w-8 text-center text-sm font-semibold">{qty}</span>
-                <button
-                  type="button"
-                  aria-label="Increase quantity"
-                  onClick={() => setQty((q) => Math.min(20, q + 1))}
-                  className="h-9 w-9 text-lg leading-none hover:text-[color:var(--chocolate)]"
-                >
-                  +
-                </button>
+          <div className="mt-8 overflow-hidden rounded-3xl border border-[color:var(--gold)]/50 bg-card text-center">
+            <img src={PRODUCT_IMAGE} alt="Grain Crumbs Signature Assorted Box" width={740} height={435} className="w-full" />
+            <div className="p-5">
+              <h2 className="font-display text-3xl">Signature Assorted Box</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Handcrafted, decorative brownies for celebrations and gifting.</p>
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                {BOXES.map((b, i) => (
+                  <button
+                    key={b.pieces}
+                    type="button"
+                    aria-pressed={selected === i}
+                    onClick={() => setSelected(i)}
+                    className={`rounded-xl border p-3 ${selected === i ? "border-[color:var(--chocolate-dark)] ring-2 ring-[color:var(--chocolate-dark)]" : "border-[color:var(--gold)]/50"}`}
+                  >
+                    <span className="block font-display text-lg">Box of {b.pieces}</span>
+                    <span className="block text-3xl font-bold">₹{b.price}</span>
+                    <span className="block text-xs text-muted-foreground">{b.pieces} assorted brownies</span>
+                  </button>
+                ))}
               </div>
-              <span className="text-sm text-muted-foreground">
-                Total: ₹{PRODUCT_PRICE * qty}
-              </span>
-            </div>
-
-            {/* ACTIONS */}
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <button type="button" onClick={handleAddToCart} className="btn-primary w-full sm:w-auto">
+              <button type="button" onClick={handleAddToCart} className="btn-primary mt-4 w-full justify-center">
                 Add to cart
               </button>
-              <a
-                href={`https://wa.me/918208257574?text=${whatsappMessage}`}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-outline w-full sm:w-auto"
-              >
-                Order on WhatsApp
-              </a>
+              <p className="mt-3 text-xs italic text-muted-foreground">Flavours and ganache designs may vary.</p>
             </div>
+          </div>
 
-            <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-              <ShieldCheck className="h-4 w-4 text-[color:var(--gold)]" />
-              100% Pure Veg · Baked fresh in Pune
-            </div>
+          <div className="mt-5 rounded-3xl border border-[color:var(--gold)]/50 p-5">
+            <h2 className="font-display text-2xl">Make it personal.</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Have a specific theme or occasion in mind? Contact us for customised ganache piping.
+            </p>
+            <a href={`https://wa.me/918208257574?text=${enquiry}`} target="_blank" rel="noreferrer" className="btn-outline mt-4 w-full justify-center">
+              Enquire on WhatsApp →
+            </a>
+          </div>
+
+          <h2 className="mt-8 font-display text-2xl">Good to know.</h2>
+          {FAQS.map(([q, a]) => (
+            <details key={q} className="mt-2 rounded-xl border border-[color:var(--gold)]/50 px-4 py-3">
+              <summary className="cursor-pointer font-medium">{q}</summary>
+              <p className="mt-2 text-sm text-muted-foreground">{a}</p>
+            </details>
+          ))}
 
             {/* ZOMATO */}
             <div className="mt-10 border-t border-border/60 pt-6">
@@ -270,9 +243,7 @@ function SignatureAssortedBoxPage() {
                 </span>
               )}
             </div>
-          </div>
         </div>
-
       </div>
     </section>
 
