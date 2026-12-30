@@ -133,8 +133,8 @@ function BlogPostPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             Millet brownies, sweetened with jaggery and baked in small batches.
           </p>
-          <Link to="/brownies" className="btn-primary mt-6">
-            Explore the brownies
+          <Link to="/" hash="our-menus" className="btn-primary mt-6">
+            Explore Menu
           </Link>
         </div>
       </div>
