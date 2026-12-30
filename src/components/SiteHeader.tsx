@@ -76,7 +76,7 @@ export function SiteHeader() {
             )}
           </Link>
           <Link
-            to="/order"
+            to="/" hash="our-menus"
             className="btn-gold hidden whitespace-nowrap sm:inline-flex"
           >
             Order Now
@@ -115,7 +115,7 @@ export function SiteHeader() {
               Cart{itemCount > 0 ? ` (${itemCount})` : ""}
             </Link>
             <Link
-              to="/order"
+              to="/" hash="our-menus"
               onClick={() => setOpen(false)}
               className="btn-gold mt-3 w-full"
             >
