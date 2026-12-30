@@ -83,7 +83,7 @@ function Hero() {
           <Reveal delay={360}>
             {/* Simplified: 2 clear actions only. Full menu list lives in the "Choose a Menu" section below. */}
             <div className="mt-7 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap md:mt-9">
-              <Link to="/order" className="btn-primary w-full sm:w-auto">
+              <Link to="/" hash="our-menus" className="btn-primary w-full sm:w-auto">
                 Order Now <ArrowRight className="h-4 w-4" />
               </Link>
               <a href="#our-menus" className="btn-outline w-full sm:w-auto">View Our Menus</a>
