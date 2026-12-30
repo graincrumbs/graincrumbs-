@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Phone, MapPin, Instagram, Mail, MessageCircle, Clock } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { WHATSAPP_ORDER_URL, WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
@@ -90,7 +90,7 @@ function Page() {
           <Reveal delay={260} className="mt-10 text-center">
             <p className="text-muted-foreground">Ready to place an order?</p>
             <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
-              <a href={WHATSAPP_ORDER_URL} target="_blank" rel="noreferrer" className="btn-primary w-full sm:w-auto">Order on WhatsApp</a>
+              <Link to="/" hash="our-menus" className="btn-primary w-full justify-center sm:w-auto">Order Now</Link>
               <a href={WHATSAPP_PLAIN_URL} target="_blank" rel="noreferrer" className="btn-outline w-full sm:w-auto">Quick WhatsApp</a>
             </div>
           </Reveal>
