@@ -105,6 +105,13 @@ function BrowniesPage() {
 
   const ADDON_PRICE = 99;
 
+  // Scroll to the first flavour on this page (falls back to the menu section)
+  const scrollToFirstFlavour = () => {
+    const target =
+      document.getElementById(flavours[0]?.slug ?? "menu") ?? document.getElementById("menu");
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleAddToCart = (f: Product) => {
     const hasPremium = premiumToppings[f.slug] ?? false;
     const hasVegan = veganOption[f.slug] ?? false;
@@ -150,7 +157,9 @@ function BrowniesPage() {
               Six signature flavours, all built on our millet-and-jaggery base. Baked to order, hand-finished, and never mass produced — without a grain of maida.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/order" className="btn-primary">Order Brownies</Link>
+              <button type="button" onClick={scrollToFirstFlavour} className="btn-primary">
+                Order Brownies
+              </button>
               <a href={WHATSAPP_PLAIN_URL} target="_blank" rel="noreferrer" className="btn-outline">Chat on WhatsApp</a>
               <a href="#menu" className="btn-outline">View Menu &amp; Pricing</a>
             </div>
