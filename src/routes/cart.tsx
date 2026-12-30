@@ -31,8 +31,8 @@ function CartPage() {
             <p className="mt-4 text-muted-foreground">
               Browse our signature flavours and add a few favourites before placing your enquiry.
             </p>
-            <Link to="/brownies" className="btn-primary mt-8 inline-flex">
-              Explore Brownies
+            <Link to="/" hash="our-menus" className="btn-primary mt-8 inline-flex">
+              Explore Menu
             </Link>
           </Reveal>
         </div>
