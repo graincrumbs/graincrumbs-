@@ -162,6 +162,8 @@ function OrderPage() {
 
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Message kept as it was at submit time, before the cart is cleared.
+  const [sentMessage, setSentMessage] = useState("");
   const [orderNumber, setOrderNumber] = useState<number | null>(null);
 
   const [referenceImage, setReferenceImage] = useState<File | null>(null);
@@ -442,13 +444,6 @@ function OrderPage() {
 
     const email = form.email.trim();
 
-    if (!email) {
-      alert(
-        "Please enter your email address so we can send your confirmation email.",
-      );
-      return;
-    }
-
     if (
       form.delivery === "Delivery" &&
       form.pincode.trim().length !== 6
@@ -552,7 +547,7 @@ function OrderPage() {
         buildOrderPayload({
           name: form.name,
           phone: form.phone,
-          email,
+          email: email || null,
 
           product_type: productLabel,
 
@@ -667,6 +662,8 @@ function OrderPage() {
         }
       }
 
+      setSentMessage(waMessage);
+
       // Keep the cart if this enquiry was for something else, such as a cake.
       if (hasCart && picked) {
         clearCart();
@@ -738,20 +735,13 @@ function OrderPage() {
                   : "We've received your request and will contact you shortly to confirm availability, pricing and customisation details."}
               </p>
 
-              {form.email && (
-                <p className="mt-3 text-sm text-[color:var(--gold)]">
-                  A confirmation email has been sent to{" "}
-                  <strong>{form.email}</strong>
-                </p>
-              )}
-
               <p className="mt-2 text-sm text-muted-foreground">
                 Prefer to chat? Send the same details on WhatsApp for the fastest reply.
               </p>
 
               <div className="mt-8 flex flex-wrap justify-center gap-3">
                 <a
-                  href={`https://wa.me/918208257574?text=${waMessage}`}
+                  href={`https://wa.me/918208257574?text=${encodeURIComponent(orderNumber !== null ? `Enquiry ID: #${orderNumber}\n` : "")}${sentMessage}`}
                   target="_blank"
                   rel="noreferrer"
                   className="btn-gold"
@@ -868,11 +858,9 @@ function OrderPage() {
                 </Field>
 
                 <Field
-                  label="Email"
-                  required
+                  label="Email (optional)"
                 >
                   <input
-                    required
                     type="email"
                     value={form.email}
                     onChange={(e) =>
