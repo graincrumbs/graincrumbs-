@@ -47,7 +47,7 @@ function Page() {
             {channels.map((c, i) => (
               <Reveal key={c.label} delay={i * 60}>
                 <a
-                  href={c.href}
+                  href={c.href === "#" ? undefined : c.href}
                   target={c.href.startsWith("http") ? "_blank" : undefined}
                   rel="noreferrer"
                   className={`group flex items-center gap-4 rounded-2xl border p-5 transition-all md:block md:h-full md:p-7 ${
