@@ -6,6 +6,7 @@ import { WHATSAPP_PLAIN_URL } from "@/lib/whatsapp";
 import { useMenuItems } from "@/lib/use-menu-items";
 import { useCart } from "@/lib/cart-context";
 import { toast } from "sonner";
+import { CartBar, MenuCard, Stepper } from "@/components/MenuGrid";
 
 export const Route = createFileRoute("/brownies")({
   head: () => ({
@@ -17,6 +18,8 @@ export const Route = createFileRoute("/brownies")({
     ],
   }),
   component: BrowniesPage,
+  validateSearch: (s: Record<string, unknown>): { flavour?: string } =>
+    typeof s.flavour === "string" ? { flavour: s.flavour } : {},
 });
 
 const photoTreatment = "h-full w-full object-cover saturate-[0.92] contrast-[1.05] brightness-[0.98]";
@@ -93,9 +96,14 @@ function TastingBox({ flavours }: { flavours: Product[] }) {
 }
 
 function BrowniesPage() {
-  const { addItem } = useCart();
+  const { addItem, items, updateQuantity } = useCart();
   const navigate = useNavigate();
   const { products: flavours } = useLiveProducts();
+  const { flavour: openSlug } = Route.useSearch();
+  const openIndex = flavours.findIndex((f) => f.slug === openSlug);
+
+  // All cart lines of one flavour, with or without add-ons.
+  const linesFor = (slug: string) => items.filter((x) => x.slug === slug || x.slug.startsWith(`${slug}--`));
 
   // Track premium topping selection independently per flavour slug
   const [premiumToppings, setPremiumToppings] = useState<Record<string, boolean>>({});
@@ -105,11 +113,8 @@ function BrowniesPage() {
 
   const ADDON_PRICE = 99;
 
-  // Scroll to the first flavour on this page (falls back to the menu section)
   const scrollToFirstFlavour = () => {
-    const target =
-      document.getElementById(flavours[0]?.slug ?? "menu") ?? document.getElementById("menu");
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("menu")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleAddToCart = (f: Product) => {
@@ -129,7 +134,7 @@ function BrowniesPage() {
       (hasMonkFruit ? ADDON_PRICE : 0);
 
     addItem({
-      slug: f.slug,
+      slug: [f.slug, hasPremium && "premium", hasVegan && "vegan", hasMonkFruit && "monk"].filter(Boolean).join("--"),
       name: extraLabels.length ? `${f.name} + ${extraLabels.join(" + ")}` : f.name,
       price: f.price + extraPrice,
       image: f.image,
@@ -142,53 +147,8 @@ function BrowniesPage() {
     });
   };
 
-  return (
-    <>
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-border/60 bg-[color:var(--cream-dark)]/40">
-        <div className="container-prose relative grid items-center gap-10 py-16 md:grid-cols-[1.05fr_1fr] md:py-24">
-          <Reveal>
-            <p className="divider-gold eyebrow">Brownies</p>
-            <h1 className="mt-5 font-display text-5xl leading-[1.05] md:text-6xl">
-              Brownies that taste like
-              <span className="block italic text-[color:var(--chocolate)]">a little ceremony.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-muted-foreground">
-              Six signature flavours, all built on our millet-and-jaggery base. Baked to order, hand-finished, and never mass produced — without a grain of maida.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button type="button" onClick={scrollToFirstFlavour} className="btn-primary">
-                Order Brownies
-              </button>
-              <a href={WHATSAPP_PLAIN_URL} target="_blank" rel="noreferrer" className="btn-outline">Chat on WhatsApp</a>
-              <a href="#menu" className="btn-outline">View Menu &amp; Pricing</a>
-            </div>
-          </Reveal>
-          <Reveal delay={150}>
-            <div className="relative overflow-hidden rounded-[2rem] ring-1 ring-[color:var(--gold)]/25 shadow-[0_24px_60px_-28px_rgba(60,30,10,0.42)]">
-              <img
-                src="/assets/grain-crumbs/hero-premium.png"
-                alt="Grain Crumbs signature millet brownies"
-                width={1200}
-                height={1500}
-                className={`${photoTreatment} aspect-[4/5]`}
-              />
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* MENU */}
-      <section id="menu" className="section bg-[color:var(--cream-dark)]/40">
-        <div className="container-prose">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">Menu &amp; pricing</p>
-            <h2 className="mt-3 font-display text-4xl md:text-5xl">The signature six.</h2>
-            <p className="mt-4 text-muted-foreground">All brownies are baked fresh to order in Pune. Minimum order quantities apply to filled flavours.</p>
-          </Reveal>
-
-          <div className="mt-14 grid gap-10">
-            {flavours.map((f, i) => {
+  // Full product view of one flavour.
+  const renderDetail = (f: Product, i: number) => {
               const hasPremium = premiumToppings[f.slug] ?? false;
               const hasVegan = veganOption[f.slug] ?? false;
               const hasMonkFruit = monkFruitOption[f.slug] ?? false;
@@ -200,7 +160,7 @@ function BrowniesPage() {
               const hasAnyAddon = hasPremium || hasVegan || hasMonkFruit;
 
               return (
-                <Reveal key={f.slug} delay={i * 50}>
+                <Reveal>
                   <article id={f.slug} className={`grid items-center gap-8 scroll-mt-24 md:grid-cols-2 ${i % 2 ? "md:[&>div:first-child]:order-2" : ""}`}>
                     <div className="relative overflow-hidden rounded-[2rem] ring-1 ring-[color:var(--gold)]/25 shadow-[0_24px_60px_-28px_rgba(60,30,10,0.38)]">
                       <img
@@ -298,6 +258,90 @@ function BrowniesPage() {
                     </div>
                   </article>
                 </Reveal>
+    );
+  };
+
+  const openFlavour = flavours[openIndex];
+  if (openFlavour) {
+    return (
+      <section className="section bg-[color:var(--cream-dark)]/40">
+        <div className="container-prose">
+          <Link to="/brownies" search={{}} hash="menu" className="btn-outline mb-6">← All brownies</Link>
+          {renderDetail(openFlavour, openIndex)}
+        </div>
+        <CartBar />
+      </section>
+    );
+  }
+
+  return (
+    <>
+      <CartBar />
+      {/* HERO */}
+      <section className="relative overflow-hidden border-b border-border/60 bg-[color:var(--cream-dark)]/40">
+        <div className="container-prose relative grid items-center gap-10 py-16 md:grid-cols-[1.05fr_1fr] md:py-24">
+          <Reveal>
+            <p className="divider-gold eyebrow">Brownies</p>
+            <h1 className="mt-5 font-display text-5xl leading-[1.05] md:text-6xl">
+              Brownies that taste like
+              <span className="block italic text-[color:var(--chocolate)]">a little ceremony.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-muted-foreground">
+              Six signature flavours, all built on our millet-and-jaggery base. Baked to order, hand-finished, and never mass produced — without a grain of maida.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button type="button" onClick={scrollToFirstFlavour} className="btn-primary">
+                Order Brownies
+              </button>
+              <a href={WHATSAPP_PLAIN_URL} target="_blank" rel="noreferrer" className="btn-outline">Chat on WhatsApp</a>
+              <a href="#menu" className="btn-outline">View Menu &amp; Pricing</a>
+            </div>
+          </Reveal>
+          <Reveal delay={150}>
+            <div className="relative overflow-hidden rounded-[2rem] ring-1 ring-[color:var(--gold)]/25 shadow-[0_24px_60px_-28px_rgba(60,30,10,0.42)]">
+              <img
+                src="/assets/grain-crumbs/hero-premium.png"
+                alt="Grain Crumbs signature millet brownies"
+                width={1200}
+                height={1500}
+                className={`${photoTreatment} aspect-[4/5]`}
+              />
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* MENU */}
+      <section id="menu" className="section bg-[color:var(--cream-dark)]/40">
+        <div className="container-prose">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Menu &amp; pricing</p>
+            <h2 className="mt-3 font-display text-4xl md:text-5xl">The signature six.</h2>
+            <p className="mt-4 text-muted-foreground">Tap a flavour for details and add-ons. All brownies are baked fresh to order in Pune. Minimum order quantities apply to filled flavours.</p>
+          </Reveal>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
+            {flavours.map((f) => {
+              const lines = linesFor(f.slug);
+              return (
+                <MenuCard
+                  key={f.slug}
+                  id={f.slug}
+                  image={f.image}
+                  name={f.name.replace(/ Brownie$/, "")}
+                  price={`₹${f.price} / pc`}
+                  onOpen={() => navigate({ to: "/brownies", search: { flavour: f.slug } })}
+                >
+                  <Stepper
+                    name={f.name}
+                    count={lines.reduce((n, x) => n + x.quantity, 0)}
+                    onAdd={() => addItem({ slug: f.slug, name: f.name, price: f.price, image: f.image })}
+                    onRemove={() => {
+                      const line = lines.find((x) => x.slug === f.slug) ?? lines[lines.length - 1];
+                      if (line) updateQuantity(line.slug, line.quantity - 1);
+                    }}
+                  />
+                </MenuCard>
               );
             })}
           </div>
