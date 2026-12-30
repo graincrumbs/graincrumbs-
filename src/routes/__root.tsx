@@ -124,6 +124,18 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isMinimalChrome = MINIMAL_CHROME_ROUTES.includes(pathname);
+  // The router ignores a click on a link to the address you are already on, so
+  // scroll to the menu cards ourselves when "Order Now" is pressed again.
+  useEffect(() => {
+    const scrollToMenu = (event: MouseEvent) => {
+      const link = (event.target as Element).closest?.('a[href$="#our-menus"]');
+      if (!link || window.location.pathname !== "/") return;
+      setTimeout(() => document.getElementById("our-menus")?.scrollIntoView({ behavior: "smooth" }), 50);
+    };
+    document.addEventListener("click", scrollToMenu, true);
+    return () => document.removeEventListener("click", scrollToMenu, true);
+  }, []);
+
   // Signed-in admin pages get their own sidebar instead of the shop header and footer.
   const isAdmin = /^\/admin(\/(?!login|forgot-password|reset-password)|\/?$)/.test(pathname);
 
