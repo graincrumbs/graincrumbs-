@@ -5,12 +5,11 @@ import {
   Loader2,
   MapPin,
   MessageCircle,
-  ShoppingBag,
 } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { supabase } from "@/integrations/supabase/client";
 import { estimateDelivery } from "@/lib/delivery-estimate";
-import { useCart, formatCartSummary } from "@/lib/cart-context";
+import { useCart } from "@/lib/cart-context";
 import { tubFlavours } from "@/lib/tub-flavours";
 import { MENU_TYPES, OrderPicker, useOrderCatalog, type MenuType, type Qty } from "@/components/OrderPicker";
 
@@ -150,15 +149,16 @@ function buildOrderPayload(payload: Record<string, unknown>) {
 }
 
 function OrderPage() {
-  const { from, calendar } = Route.useSearch();
+  const { calendar } = Route.useSearch();
 
   const {
     items: cartItems,
-    subtotal: cartSubtotal,
+    removeItem,
+    updateQuantity,
     clearCart,
   } = useCart();
 
-  const hasCart = from === "cart" && cartItems.length > 0;
+  const hasCart = cartItems.length > 0;
 
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -221,12 +221,35 @@ function OrderPage() {
   });
 
   const [qty, setQtyMap] = useState<Qty>({});
-  const setQty = (key: string, value: number) =>
+  // Items already in the cart appear in the same summary as items added here.
+  const setQty = (key: string, value: number) => {
+    if (key.startsWith("cart:")) {
+      const slug = key.slice(5);
+      if (value > 0) updateQuantity(slug, value);
+      else removeItem(slug);
+      return;
+    }
     setQtyMap((q) => ({ ...q, [key]: Math.max(0, Math.min(99, value)) }));
-  const catalog = useOrderCatalog(qty);
-  const { lines, total } = catalog;
+  };
+  const added = useOrderCatalog(qty);
+  const cartLines = cartItems.map((i) => ({
+    key: `cart:${i.slug}`,
+    group: (/^mini-cookie/.test(i.slug)
+      ? "Mini Cookies"
+      : /^signature-assorted/.test(i.slug)
+        ? "Assorted Brownies"
+        : /tin/.test(i.slug)
+          ? "Cookie Tins"
+          : "Brownies") as MenuType,
+    name: i.name,
+    price: i.price,
+    qty: i.quantity,
+  }));
+  const lines = [...cartLines, ...added.lines];
+  const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
+  const catalog = { ...added, lines, total };
   const isMenu = (MENU_TYPES as readonly string[]).includes(form.type);
-  const picked = isMenu && !hasCart;
+  const picked = isMenu;
   const productLabel = picked && lines.length ? [...new Set(lines.map((l) => l.group))].join(", ") : form.type;
   const lineSummary = lines.map((l) => `${l.name} × ${l.qty} (₹${l.price * l.qty})`).join("; ");
 
@@ -276,11 +299,6 @@ function OrderPage() {
     }
   };
 
-  const cartSummary = useMemo(
-    () => (hasCart ? formatCartSummary(cartItems) : ""),
-    [hasCart, cartItems],
-  );
-
   const waMessage = useMemo(() => {
     const lines = [
       `*New enquiry — Grain Crumbs*`,
@@ -292,8 +310,6 @@ function OrderPage() {
 
       `Product: ${productLabel}`,
 
-      hasCart && isMenu && `Cart items: ${cartSummary}`,
-      hasCart && isMenu && `Estimated total: ₹${cartSubtotal}`,
       picked && lineSummary && `Items: ${lineSummary}`,
       picked && lineSummary && `Estimated total: ₹${total}`,
 
@@ -411,9 +427,6 @@ function OrderPage() {
     return encodeURIComponent(lines);
   }, [
     form,
-    hasCart,
-    cartSummary,
-    cartSubtotal,
     isMenu,
     picked,
     productLabel,
@@ -510,19 +523,14 @@ function OrderPage() {
         .filter(Boolean)
         .join("\n");
 
-      const cartNotes =
-        hasCart && isMenu
-          ? [baseNotes, `Cart: ${cartSummary} (Est. ₹${cartSubtotal})`].filter(Boolean).join("\n")
-          : picked
-            ? [baseNotes, `Estimated Total: ₹${total}`].filter(Boolean).join("\n")
-            : form.type === "Brownie Tub" && tubTotal !== null
-              ? [baseNotes, `Estimated Total: ₹${tubTotal}`].filter(Boolean).join("\n")
-              : baseNotes || null;
+      const cartNotes = picked
+        ? [baseNotes, `Estimated Total: ₹${total}`].filter(Boolean).join("\n")
+        : form.type === "Brownie Tub" && tubTotal !== null
+          ? [baseNotes, `Estimated Total: ₹${tubTotal}`].filter(Boolean).join("\n")
+          : baseNotes || null;
 
       const flavourValue = isMenu
-        ? hasCart
-          ? cartItems.map((i) => i.name).join(", ")
-          : lines.map((l) => `${l.name} × ${l.qty}`).join("; ")
+        ? lines.map((l) => `${l.name} × ${l.qty}`).join("; ")
         : form.type === "Brownie Cake"
           ? form.flavour
           : form.type === "Brownie Tub"
@@ -538,9 +546,7 @@ function OrderPage() {
             ? `${lines.reduce((n, l) => n + l.qty, 0)} item(s)`
             : form.type === "Brownie Tub"
               ? form.tubQty
-              : hasCart
-                ? cartSummary
-                : null;
+              : null;
 
       const orderPayload =
         buildOrderPayload({
@@ -661,7 +667,8 @@ function OrderPage() {
         }
       }
 
-      if (hasCart) {
+      // Keep the cart if this enquiry was for something else, such as a cake.
+      if (hasCart && picked) {
         clearCart();
       }
 
@@ -901,59 +908,12 @@ function OrderPage() {
                   />
                 </Field>
 
-                {/* BROWNIES CART */}
-                {isMenu &&
-                  hasCart && (
-                    <div className="sm:col-span-2 rounded-xl border border-[color:var(--gold)]/30 bg-[color:var(--cream-dark)]/40 p-5">
-                      <div className="mb-3 flex items-center gap-2">
-                        <ShoppingBag className="h-4 w-4 text-[color:var(--gold)]" />
-                        <p className="eyebrow !mb-0">
-                          Your cart
-                        </p>
-                      </div>
-
-                      <ul className="space-y-2 text-sm">
-                        {cartItems.map(
-                          (item) => (
-                            <li
-                              key={
-                                item.slug
-                              }
-                              className="flex justify-between gap-4"
-                            >
-                              <span>
-                                {
-                                  item.name
-                                }{" "}
-                                ×{" "}
-                                {
-                                  item.quantity
-                                }
-                              </span>
-
-                              <span>
-                                ₹
-                                {item.price *
-                                  item.quantity}
-                              </span>
-                            </li>
-                          ),
-                        )}
-                      </ul>
-
-                      <p className="mt-4 font-display text-xl text-[color:var(--chocolate)]">
-                        Estimated total: ₹
-                        {cartSubtotal}
-                      </p>
-                    </div>
-                  )}
-
                 {/* MENU ITEMS */}
                 {picked && (
                   <OrderPicker type={form.type as MenuType} catalog={catalog} qty={qty} setQty={setQty} />
                 )}
 
-                {isBrownies && !hasCart && (
+                {isBrownies && (
                       <Field
                         label="Add-ons (Optional)"
                         full
