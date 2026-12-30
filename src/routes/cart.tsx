@@ -137,7 +137,7 @@ function CartPage() {
                 <Link to="/order" search={{ from: "cart" }} className="btn-primary mt-6 w-full">
                   Proceed to Enquiry
                 </Link>
-                <Link to="/brownies" className="btn-outline mt-3 w-full">
+                <Link to="/" hash="our-menus" className="btn-outline mt-3 w-full">
                   Add more flavours
                 </Link>
               </div>
