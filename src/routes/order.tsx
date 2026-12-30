@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { estimateDelivery } from "@/lib/delivery-estimate";
 import { useCart, formatCartSummary } from "@/lib/cart-context";
 import { tubFlavours } from "@/lib/tub-flavours";
+import { MENU_TYPES, OrderPicker, useOrderCatalog, type MenuType, type Qty } from "@/components/OrderPicker";
 
 const EMAILJS_SERVICE_ID = "service_o3pbjwb";
 const EMAILJS_TEMPLATE_ID = "template_4ci5adc";
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/order")({
 });
 
 type ProductType =
-  | "Brownies"
+  | MenuType
   | "Brownie Tub"
   | "Brownie Cake"
   | "Gift Box"
@@ -50,7 +51,7 @@ type ProductType =
 type Delivery = "Pickup" | "Delivery";
 
 const productTypes: ProductType[] = [
-  "Brownies",
+  ...MENU_TYPES,
   "Brownie Tub",
   "Brownie Cake",
   "Gift Box",
@@ -65,13 +66,6 @@ const flavoursList = [
   "Cream Cheese",
   "Hazelnut Spread",
 ];
-
-const ASSORTED_BOX = "Assorted Box";
-const ASSORTED_BOX_PRICE = 789;
-
-const flavoursWithAssorted = [...flavoursList, ASSORTED_BOX];
-
-const browniePieces = ["6 pieces", "12 pieces", "18 pieces", "24 pieces"];
 
 const tubFlavoursList = tubFlavours.map((t) => t.name);
 const tubQty = [
@@ -90,20 +84,6 @@ function parseTubCount(qty: string): number | null {
 
 function tubPriceFor(name: string): number {
   return tubFlavours.find((t) => t.name === name)?.price ?? 0;
-}
-
-const assortedBoxQty = [
-  "1 box",
-  "2 boxes",
-  "3 boxes",
-  "4 boxes",
-  "5 boxes",
-  "6+ boxes",
-];
-
-function parseBoxCount(qty: string): number | null {
-  const match = qty.match(/^(\d+)/);
-  return match ? parseInt(match[1], 10) : null;
 }
 
 const cakeWeights = ["250g", "500g", "650g", "1kg"];
@@ -203,9 +183,6 @@ function OrderPage() {
 
     flavour: flavoursList[0],
 
-    browniePieces: browniePieces[0],
-    assortedQty: assortedBoxQty[0],
-
     tubFlavour: tubFlavoursList[0],
     tubQty: tubQty[0],
 
@@ -243,16 +220,15 @@ function OrderPage() {
     corporateNotes: "",
   });
 
-  const isAssortedBox = form.flavour === ASSORTED_BOX;
-
-  const assortedBoxCount = isAssortedBox
-    ? parseBoxCount(form.assortedQty)
-    : null;
-
-  const assortedBoxTotal =
-    assortedBoxCount !== null
-      ? assortedBoxCount * ASSORTED_BOX_PRICE
-      : null;
+  const [qty, setQtyMap] = useState<Qty>({});
+  const setQty = (key: string, value: number) =>
+    setQtyMap((q) => ({ ...q, [key]: Math.max(0, Math.min(99, value)) }));
+  const catalog = useOrderCatalog(qty);
+  const { lines, total } = catalog;
+  const isMenu = (MENU_TYPES as readonly string[]).includes(form.type);
+  const picked = isMenu && !hasCart;
+  const productLabel = picked && lines.length ? [...new Set(lines.map((l) => l.group))].join(", ") : form.type;
+  const lineSummary = lines.map((l) => `${l.name} × ${l.qty} (₹${l.price * l.qty})`).join("; ");
 
   const tubCount = parseTubCount(form.tubQty);
   const tubUnitPrice = tubPriceFor(form.tubFlavour);
@@ -314,41 +290,12 @@ function OrderPage() {
 
       form.email && `Email: ${form.email}`,
 
-      `Product: ${form.type}`,
+      `Product: ${productLabel}`,
 
-      hasCart &&
-        form.type === "Brownies" &&
-        `Cart items: ${cartSummary}`,
-
-      hasCart &&
-        form.type === "Brownies" &&
-        `Estimated total: ₹${cartSubtotal}`,
-
-      !hasCart &&
-        form.type === "Brownies" &&
-        !isAssortedBox &&
-        `Flavour: ${form.flavour}`,
-
-      !hasCart &&
-        form.type === "Brownies" &&
-        !isAssortedBox &&
-        `Pieces: ${form.browniePieces}`,
-
-      !hasCart &&
-        form.type === "Brownies" &&
-        isAssortedBox &&
-        `Selection: Premium Assorted Box (all 6 flavours, 6 pieces per box)`,
-
-      !hasCart &&
-        form.type === "Brownies" &&
-        isAssortedBox &&
-        `Number of Boxes: ${form.assortedQty}`,
-
-      !hasCart &&
-        form.type === "Brownies" &&
-        isAssortedBox &&
-        assortedBoxTotal !== null &&
-        `Estimated Total: ₹${assortedBoxTotal}`,
+      hasCart && isMenu && `Cart items: ${cartSummary}`,
+      hasCart && isMenu && `Estimated total: ₹${cartSubtotal}`,
+      picked && lineSummary && `Items: ${lineSummary}`,
+      picked && lineSummary && `Estimated total: ₹${total}`,
 
       form.type === "Brownie Tub" &&
         `Tub Flavour: ${form.tubFlavour}`,
@@ -467,8 +414,11 @@ function OrderPage() {
     hasCart,
     cartSummary,
     cartSubtotal,
-    isAssortedBox,
-    assortedBoxTotal,
+    isMenu,
+    picked,
+    productLabel,
+    lineSummary,
+    total,
     veganAddon,
     monkFruitAddon,
     tubTotal,
@@ -497,6 +447,11 @@ function OrderPage() {
     // Calendar cake requires highlighted date.
     if (form.calendarCake && !form.calendarDate) {
       alert("Please select the highlighted date for your Calendar Brownie Cake.");
+      return;
+    }
+
+    if (picked && lines.length === 0) {
+      alert("Please add at least one item using the + button.");
       return;
     }
 
@@ -556,33 +511,20 @@ function OrderPage() {
         .join("\n");
 
       const cartNotes =
-        hasCart && form.type === "Brownies"
-          ? [
-              baseNotes,
-              `Cart: ${cartSummary} (Est. ₹${cartSubtotal})`,
-            ]
-              .filter(Boolean)
-              .join("\n")
-          : form.type === "Brownie Tub" &&
-              tubTotal !== null
-            ? [
-                baseNotes,
-                `Estimated Total: ₹${tubTotal}`,
-              ]
-                .filter(Boolean)
-                .join("\n")
-            : baseNotes || null;
+        hasCart && isMenu
+          ? [baseNotes, `Cart: ${cartSummary} (Est. ₹${cartSubtotal})`].filter(Boolean).join("\n")
+          : picked
+            ? [baseNotes, `Estimated Total: ₹${total}`].filter(Boolean).join("\n")
+            : form.type === "Brownie Tub" && tubTotal !== null
+              ? [baseNotes, `Estimated Total: ₹${tubTotal}`].filter(Boolean).join("\n")
+              : baseNotes || null;
 
-      const flavourValue =
-        form.type === "Brownies" ||
-        form.type === "Brownie Cake"
-          ? hasCart && form.type === "Brownies"
-            ? cartItems
-                .map((i) => i.name)
-                .join(", ")
-            : isAssortedBox
-              ? "Premium Assorted Box (all 6 flavours, 6 pieces per box)"
-              : form.flavour
+      const flavourValue = isMenu
+        ? hasCart
+          ? cartItems.map((i) => i.name).join(", ")
+          : lines.map((l) => `${l.name} × ${l.qty}`).join("; ")
+        : form.type === "Brownie Cake"
+          ? form.flavour
           : form.type === "Brownie Tub"
             ? form.tubFlavour
             : null;
@@ -592,11 +534,8 @@ function OrderPage() {
           ? form.calendarCake
             ? "Approx. 1.1kg"
             : form.weight
-          : form.type === "Brownies" &&
-              !hasCart
-            ? isAssortedBox
-              ? form.assortedQty
-              : form.browniePieces
+          : picked
+            ? `${lines.reduce((n, l) => n + l.qty, 0)} item(s)`
             : form.type === "Brownie Tub"
               ? form.tubQty
               : hasCart
@@ -609,7 +548,7 @@ function OrderPage() {
           phone: form.phone,
           email,
 
-          product_type: form.type,
+          product_type: productLabel,
 
           flavour: flavourValue,
 
@@ -700,7 +639,7 @@ function OrderPage() {
                     ),
 
                   product_type:
-                    form.type,
+                    productLabel,
 
                   delivery:
                     form.delivery === "Delivery"
@@ -963,7 +902,7 @@ function OrderPage() {
                 </Field>
 
                 {/* BROWNIES CART */}
-                {isBrownies &&
+                {isMenu &&
                   hasCart && (
                     <div className="sm:col-span-2 rounded-xl border border-[color:var(--gold)]/30 bg-[color:var(--cream-dark)]/40 p-5">
                       <div className="mb-3 flex items-center gap-2">
@@ -1009,152 +948,12 @@ function OrderPage() {
                     </div>
                   )}
 
-                {/* BROWNIES MANUAL */}
-                {isBrownies &&
-                  !hasCart && (
-                    <>
-                      <Field
-                        label="Flavour"
-                        full
-                      >
-                        <select
-                          value={
-                            form.flavour
-                          }
-                          onChange={(e) =>
-                            update(
-                              "flavour",
-                              e.target
-                                .value,
-                            )
-                          }
-                          className={
-                            inputCls
-                          }
-                        >
-                          {flavoursList.map(
-                            (f) => (
-                              <option
-                                key={f}
-                              >
-                                {f}
-                              </option>
-                            ),
-                          )}
+                {/* MENU ITEMS */}
+                {picked && (
+                  <OrderPicker type={form.type as MenuType} catalog={catalog} qty={qty} setQty={setQty} />
+                )}
 
-                          <option disabled>
-                            ──────────
-                          </option>
-
-                          <option value={ASSORTED_BOX}>
-                            Premium Assorted Box
-                          </option>
-                        </select>
-                      </Field>
-
-                      {isAssortedBox && (
-                        <div className="sm:col-span-2 flex items-start gap-2 rounded-xl border border-[color:var(--gold)]/40 bg-[color:var(--cream-dark)]/50 px-4 py-3 text-sm">
-                          <span className="mt-0.5 shrink-0 font-semibold text-[color:var(--gold)]">
-                            *
-                          </span>
-
-                          <p className="text-muted-foreground">
-                            This box will have{" "}
-                            <span className="font-medium text-foreground">
-                              all 6 flavours
-                            </span>{" "}
-                            — 6 pieces per box (one of each flavour).
-                            Includes artisanal toppings and decorations.
-                            Select how many boxes you'd like below.
-                          </p>
-                        </div>
-                      )}
-
-                      {isAssortedBox && (
-                        <div className="sm:col-span-2 rounded-xl border border-[color:var(--gold)]/30 bg-[color:var(--cream-dark)]/40 px-5 py-4">
-                          <div className="flex flex-wrap items-end justify-between gap-2">
-                            <div>
-                              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                                Price per Box
-                              </p>
-
-                              <p className="mt-1 font-display text-3xl text-[color:var(--chocolate-dark)]">
-                                ₹
-                                {
-                                  ASSORTED_BOX_PRICE
-                                }
-                              </p>
-                            </div>
-
-                            {assortedBoxTotal !==
-                              null && (
-                              <div className="text-right">
-                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                                  {
-                                    form.assortedQty
-                                  }{" "}
-                                  × ₹
-                                  {
-                                    ASSORTED_BOX_PRICE
-                                  }
-                                </p>
-
-                                <p className="mt-1 font-display text-3xl text-[color:var(--chocolate)]">
-                                  ₹
-                                  {
-                                    assortedBoxTotal
-                                  }
-                                </p>
-                              </div>
-                            )}
-                          </div>
-
-                          <p className="mt-2 text-[11px] text-muted-foreground">
-                            * Estimated total. Final price confirmed on order review.
-                          </p>
-                        </div>
-                      )}
-
-                      {isAssortedBox ? (
-                        <Field label="Number of Boxes">
-                          <ChipGroup
-                            options={
-                              assortedBoxQty
-                            }
-                            value={
-                              form.assortedQty
-                            }
-                            onChange={(
-                              value,
-                            ) =>
-                              update(
-                                "assortedQty",
-                                value,
-                              )
-                            }
-                          />
-                        </Field>
-                      ) : (
-                        <Field label="Number of Pieces">
-                          <ChipGroup
-                            options={
-                              browniePieces
-                            }
-                            value={
-                              form.browniePieces
-                            }
-                            onChange={(
-                              value,
-                            ) =>
-                              update(
-                                "browniePieces",
-                                value,
-                              )
-                            }
-                          />
-                        </Field>
-                      )}
-
+                {isBrownies && !hasCart && (
                       <Field
                         label="Add-ons (Optional)"
                         full
@@ -1209,8 +1008,7 @@ function OrderPage() {
                           </label>
                         </div>
                       </Field>
-                    </>
-                  )}
+                )}
 
                 {/* BROWNIE TUB */}
                 {isTub && (
