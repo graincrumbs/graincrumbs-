@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CartBar, MenuCard, Stepper } from "@/components/MenuGrid";
 import { useMenuItems } from "@/lib/use-menu-items";
 import { useCart } from "@/lib/cart-context";
 
@@ -12,6 +13,8 @@ export const Route = createFileRoute("/mini-cookies")({
     ],
   }),
   component: MiniCookiesPage,
+  validateSearch: (s: Record<string, unknown>): { flavour?: string } =>
+    typeof s.flavour === "string" ? { flavour: s.flavour } : {},
 });
 
 const img = (file: string) => `/assets/mini-cookies/${file}.jpg`;
@@ -45,7 +48,10 @@ const FAQS = [
 ];
 
 function MiniCookiesPage() {
-  const { addItem } = useCart();
+  const { addItem, items, updateQuantity } = useCart();
+  const navigate = useNavigate();
+  const { flavour: openSlug } = Route.useSearch();
+  const [qty, setQty] = useState(1);
   const menu = useMenuItems();
   // Values saved in admin win over the ones written above.
   const cookies = COOKIES.map((c) => {
@@ -60,8 +66,57 @@ function MiniCookiesPage() {
   // Selected pack size per flavour (0 = 100 g, 1 = 200 g).
   const [picked, setPicked] = useState<Record<string, number>>({});
 
+  const open = cookies.find((c) => c.slug === openSlug);
+  if (open) {
+    const index = picked[open.slug] ?? 0;
+    const { size } = SIZES[index];
+    const add = () => {
+      const item = { slug: `mini-cookie-${open.slug}-${size}`, name: `${open.name} Mini Cookies (${size})`, price: open.prices[index], image: open.image };
+      const already = items.find((x) => x.slug === item.slug)?.quantity ?? 0;
+      addItem(item);
+      updateQuantity(item.slug, already + qty);
+      toast.success(`${open.name} (${size}) added to cart`);
+      setQty(1);
+    };
+    return (
+      <section className="section">
+        <div className="container-prose max-w-xl">
+          <Link to="/mini-cookies" search={{}} className="btn-outline mb-4">← All flavours</Link>
+          <article className="rounded-3xl border border-border bg-card p-3">
+            <img src={open.image} alt={`${open.name} mini cookies`} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+            <h1 className="mt-4 font-display text-4xl">{open.name}</h1>
+            <p className="mt-2 text-muted-foreground">{open.text}</p>
+            <p className="mt-2 text-sm italic text-[color:var(--gold)]">Gluten-Free · Jaggery Sweetened · Pure Butter</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {SIZES.map((s, i) => (
+                <button
+                  key={s.size}
+                  type="button"
+                  aria-pressed={index === i}
+                  onClick={() => setPicked((p) => ({ ...p, [open.slug]: i }))}
+                  className={`rounded-xl border p-3 text-left ${index === i ? "border-[color:var(--chocolate-dark)] ring-1 ring-[color:var(--chocolate-dark)]" : "border-border"}`}
+                >
+                  <span className="block text-sm font-semibold">{s.label}</span>
+                  <span className="block font-display text-2xl text-[color:var(--chocolate)]">₹{open.prices[i]}</span>
+                  <span className="block text-xs text-muted-foreground">{s.count}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 flex items-center justify-between">
+              <Stepper name={open.name} count={qty} onAdd={() => setQty(qty + 1)} onRemove={() => setQty(Math.max(1, qty - 1))} />
+              <span className="font-display text-3xl text-[color:var(--chocolate)]">₹{open.prices[index] * qty}</span>
+            </div>
+            <button type="button" className="btn-primary mt-3 w-full justify-center" onClick={add}>Add to cart</button>
+          </article>
+        </div>
+        <CartBar />
+      </section>
+    );
+  }
+
   return (
     <section className="section">
+      <CartBar />
       <div className="container-prose">
         <div className="text-center">
           <p className="eyebrow">Mini Cookies</p>
@@ -84,41 +139,29 @@ function MiniCookiesPage() {
 
         <p className="eyebrow mt-14 text-center">Menu &amp; pricing</p>
         <h2 className="mt-3 text-center font-display text-4xl md:text-5xl">Explore Our Flavours</h2>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
           {cookies.map((c) => {
-            const index = picked[c.slug] ?? 0;
+            const slug = `mini-cookie-${c.slug}-100g`;
+            const count = items.find((x) => x.slug === slug)?.quantity ?? 0;
             return (
-              <article key={c.slug} className="flex flex-col rounded-3xl border border-border bg-card p-3">
-                <img src={c.image} alt={`${c.name} mini cookies`} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
-                <h3 className="mt-4 font-display text-4xl">{c.name}</h3>
-                <p className="mt-3 flex-1 text-muted-foreground">{c.text}</p>
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  {SIZES.map((s, i) => (
-                    <button
-                      key={s.size}
-                      type="button"
-                      aria-pressed={index === i}
-                      onClick={() => setPicked((p) => ({ ...p, [c.slug]: i }))}
-                      className={`rounded-xl border p-3 text-left ${index === i ? "border-[color:var(--chocolate-dark)] ring-1 ring-[color:var(--chocolate-dark)]" : "border-border"}`}
-                    >
-                      <span className="block text-sm font-semibold">{s.label}</span>
-                      <span className="block font-display text-2xl text-[color:var(--chocolate)]">₹{c.prices[i]}</span>
-                      <span className="block text-xs text-muted-foreground">{s.count}</span>
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className="btn-primary mt-3 w-full justify-center"
-                  onClick={() => {
-                    const { size } = SIZES[index];
-                    addItem({ slug: `mini-cookie-${c.slug}-${size}`, name: `${c.name} Mini Cookies (${size})`, price: c.prices[index], image: c.image });
-                    toast.success(`${c.name} (${size}) added to cart`);
-                  }}
-                >
-                  Add to cart
-                </button>
-              </article>
+              <MenuCard
+                key={c.slug}
+                id={c.slug}
+                image={c.image}
+                name={c.name}
+                price={<><span className="block text-xs font-normal text-muted-foreground">100 g</span>₹{c.prices[0]}</>}
+                onOpen={() => {
+                  setQty(1);
+                  navigate({ to: "/mini-cookies", search: { flavour: c.slug } });
+                }}
+              >
+                <Stepper
+                  name={c.name}
+                  count={count}
+                  onAdd={() => addItem({ slug, name: `${c.name} Mini Cookies (100g)`, price: c.prices[0], image: c.image })}
+                  onRemove={() => updateQuantity(slug, count - 1)}
+                />
+              </MenuCard>
             );
           })}
         </div>
